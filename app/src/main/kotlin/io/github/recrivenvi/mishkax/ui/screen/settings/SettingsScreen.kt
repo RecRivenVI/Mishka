@@ -24,7 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.BootStartManager
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
-import io.github.recrivenvi.mishkax.platform.ProxyServiceBridge
 import io.github.recrivenvi.mishkax.platform.StorageKeys
 import io.github.recrivenvi.mishkax.platform.TunMode
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
@@ -65,6 +64,7 @@ fun SettingsScreen(
     onNavigateOverrides: () -> Unit = {},
     onNavigateBackup: () -> Unit = {},
     onNavigateAbout: () -> Unit = {},
+    onNavigateNotificationSettings: () -> Unit = {},
     bootStartManager: BootStartManager? = null,
     storage: PlatformStorage? = null,
     onHideTaskCardChange: ((Boolean) -> Unit)? = null,
@@ -77,9 +77,6 @@ fun SettingsScreen(
     }
     var isAutoConnectEnabled by remember {
         mutableStateOf(storage?.getString(StorageKeys.AUTO_CONNECT_ON_LAUNCH, "false") == "true")
-    }
-    var isDynamicNotificationEnabled by remember {
-        mutableStateOf(storage?.getString(StorageKeys.DYNAMIC_NOTIFICATION, "true") != "false")
     }
     var isUpdateViaProxyEnabled by remember {
         mutableStateOf(storage?.getString(StorageKeys.SUBSCRIPTION_UPDATE_VIA_PROXY, "true") != "false")
@@ -103,6 +100,7 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = modifier,
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -113,6 +111,7 @@ fun SettingsScreen(
         },
     ) { innerPadding ->
         LazyColumn(
+            overscrollEffect = null,
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -272,21 +271,12 @@ fun SettingsScreen(
                             )
                         })
                     }
-                    add(CardItem("dynamicNotification") {
-                        val isVpnMode = tunMode == TunMode.Vpn
-                        SwitchPreference(
-                            title = stringResource(R.string.settings_dynamic_notification),
-                            summary = stringResource(
-                                if (isVpnMode) R.string.settings_dynamic_notification_summary
-                                else R.string.settings_dynamic_notification_summary_root_unsupported
-                            ),
-                            checked = isDynamicNotificationEnabled && isVpnMode,
-                            enabled = isVpnMode,
-                            onCheckedChange = { checked ->
-                                storage?.putString(StorageKeys.DYNAMIC_NOTIFICATION, if (checked) "true" else "false")
-                                isDynamicNotificationEnabled = checked
-                                ProxyServiceBridge.requestNotificationRefresh()
-                            },
+                    add(CardItem("notificationSettings") {
+                        ArrowPreference(
+                            title = stringResource(R.string.notification_settings),
+                            summary = stringResource(R.string.notification_settings_summary),
+                            onClick = onNavigateNotificationSettings,
+                            holdDownState = selectedRoute is Route.NotificationSettings,
                         )
                     })
                     add(CardItem("subscriptionViaProxy") {

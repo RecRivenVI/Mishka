@@ -326,9 +326,9 @@
     <string name="settings_app_proxy_summary">Выбор приложений для работы через прокси</string>
     <string name="settings_wifi_policy">Автопереключение Wi-Fi</string>
     <string name="settings_wifi_policy_summary">Остановка службы или режим DIRECT в выбранных сетях Wi-Fi</string>
-    <string name="settings_dynamic_notification">Динамическое уведомление</string>
-    <string name="settings_dynamic_notification_summary">Отображать текущую скорость и трафик в шторке</string>
-    <string name="settings_dynamic_notification_summary_root_unsupported">Только в режиме VPN</string>
+    <string name="settings_dynamic_notification">Скорость и трафик</string>
+    <string name="settings_dynamic_notification_summary">Показывать в уведомлении скорость и объём переданных и полученных данных</string>
+    <string name="settings_dynamic_notification_summary_root_unsupported">Доступно только в режиме VPN</string>
     <string name="settings_subscription_via_proxy">Обновлять через прокси</string>
     <string name="settings_subscription_via_proxy_summary">Использовать прокси при обновлении подписок</string>
     <string name="settings_restart_after_update">Перезапуск после обновления</string>
@@ -638,4 +638,26 @@
         <item quantity="other">Выбрано %1$d переопределения</item>
     </plurals>
     <string name="subscription_overrides">Переопределения</string>
+    <string name="notification_settings">Настройки уведомлений</string>
+    <string name="notification_settings_summary">Стиль уведомлений, скорость и трафик</string>
+    <string name="notification_short_starting">Запуск</string>
+    <string name="notification_authorizer_none">Не использовать</string>
+    <string name="notification_authorizer_shizuku">Shizuku</string>
+    <string name="notification_authorizer_root">Root</string>
+    <string name="notification_authorizer_root_with_manager">Root (%1$s)</string>
+    <string name="notification_shizuku_not_running_snackbar">Shizuku не запущен. Запустите его и повторите попытку.</string>
+    <string name="notification_shizuku_not_granted_snackbar">Разрешение Shizuku не предоставлено.</string>
+    <string name="notification_style">Стиль уведомлений</string>
+    <string name="notification_style_standard">Стандартное уведомление</string>
+    <string name="notification_style_live_activity">Live Update</string>
+    <string name="notification_style_mi_island">Суперостров Xiaomi</string>
+    <string name="notification_style_unsupported_desc">На этом устройстве доступны только обычные уведомления</string>
+    <string name="notification_style_permission_required_desc">Разрешите уведомления в реальном времени в настройках системы</string>
+    <string name="notification_section_preferences">Параметры</string>
+    <string name="notification_mi_island_bypass">Доступ к Super Island</string>
+    <string name="notification_mi_island_bypass_summary">Разрешить MishkaX показывать уведомления на Super Island</string>
+    <string name="notification_mi_island_bypass_summary_no_privilege">Требуется доступ через Root или Shizuku</string>
+    <string name="notification_mi_island_network_notice">При использовании Root или Shizuku каждое обновление уведомления ненадолго ограничивает доступ Xiaomi Service Framework к сети.</string>
+    <string name="notification_mi_island_outer_glow">Подсветка краёв</string>
+    <string name="notification_mi_island_outer_glow_summary">Подсвечивать края Super Island</string>
 </resources>

@@ -344,9 +344,9 @@
     <string name="settings_app_proxy_summary">選擇需要代理的應用程式</string>
     <string name="settings_wifi_policy">Wi-Fi 自動切換</string>
     <string name="settings_wifi_policy_summary">在指定 Wi-Fi 下停止服務或改為直連</string>
-    <string name="settings_dynamic_notification">動態通知</string>
-    <string name="settings_dynamic_notification_summary">在通知列顯示即時網速與流量</string>
-    <string name="settings_dynamic_notification_summary_root_unsupported">僅限 VPN 模式</string>
+    <string name="settings_dynamic_notification">即時網速與流量</string>
+    <string name="settings_dynamic_notification_summary">在通知中顯示上傳和下載速度及累計流量</string>
+    <string name="settings_dynamic_notification_summary_root_unsupported">僅可在 VPN 模式下使用</string>
     <string name="settings_subscription_via_proxy">透過代理更新</string>
     <string name="settings_subscription_via_proxy_summary">更新訂閱時使用代理</string>
     <string name="settings_restart_after_update">更新後重新啟動代理</string>
@@ -653,4 +653,26 @@
         <item quantity="other">已選擇 %1$d 項覆寫</item>
     </plurals>
     <string name="subscription_overrides">覆寫</string>
+    <string name="notification_settings">通知設定</string>
+    <string name="notification_settings_summary">通知樣式、即時網速與流量</string>
+    <string name="notification_short_starting">正在啟動</string>
+    <string name="notification_authorizer_none">不使用</string>
+    <string name="notification_authorizer_shizuku">Shizuku</string>
+    <string name="notification_authorizer_root">Root</string>
+    <string name="notification_authorizer_root_with_manager">Root (%1$s)</string>
+    <string name="notification_shizuku_not_running_snackbar">Shizuku 未執行，請啟動後重試</string>
+    <string name="notification_shizuku_not_granted_snackbar">未取得 Shizuku 授權</string>
+    <string name="notification_style">通知樣式</string>
+    <string name="notification_style_standard">標準通知</string>
+    <string name="notification_style_live_activity">即時通知</string>
+    <string name="notification_style_mi_island">小米超級島</string>
+    <string name="notification_style_unsupported_desc">此裝置僅支援標準通知</string>
+    <string name="notification_style_permission_required_desc">請在系統設定中允許即時通知</string>
+    <string name="notification_section_preferences">偏好設定</string>
+    <string name="notification_mi_island_bypass">超級島授權</string>
+    <string name="notification_mi_island_bypass_summary">允許 MishkaX 在超級島顯示通知</string>
+    <string name="notification_mi_island_bypass_summary_no_privilege">需要 Root 或 Shizuku 授權</string>
+    <string name="notification_mi_island_network_notice">使用 Root 或 Shizuku 時，每次更新通知都會短暫限制小米服務框架連線。</string>
+    <string name="notification_mi_island_outer_glow">邊緣光暈</string>
+    <string name="notification_mi_island_outer_glow_summary">在超級島邊緣顯示光暈</string>
 </resources>

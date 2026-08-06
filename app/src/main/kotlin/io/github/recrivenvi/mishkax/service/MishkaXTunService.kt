@@ -28,6 +28,7 @@ import io.github.recrivenvi.mishkax.data.repository.OverrideJsonStore
 import io.github.recrivenvi.mishkax.data.repository.SubscriptionRepositoryImpl
 import io.github.recrivenvi.mishkax.data.store.ProfileTransformWriter
 import io.github.recrivenvi.mishkax.domain.model.resolveExternalController
+import io.github.recrivenvi.mishkax.platform.NotificationRefreshReason
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.ProxyServiceBridge
 import io.github.recrivenvi.mishkax.platform.ProxyServiceController
@@ -53,8 +54,11 @@ class MishkaXTunService : VpnService() {
     private var destroyed = false
     private var foregroundFailure: ProxyServiceStatus? = null
     private val runner by lazy { MihomoRunner(this) }
+    private val notificationPublisher: VpnNotificationPublisher by inject()
     private val dynamicNotification by lazy {
-        DynamicNotificationManager(this, scope, MishkaXApplication.instance.connectionManager)
+        DynamicNotificationManager(
+            this, scope, MishkaXApplication.instance.connectionManager, notificationPublisher,
+        )
     }
 
     // 取 Koin 单例而非自建：store 的内存值是权威值，自建实例读不到 UI 侧刚落的设置
@@ -91,10 +95,7 @@ class MishkaXTunService : VpnService() {
         super.onCreate()
         NotificationHelper.createChannels(this)
         try {
-            startForeground(
-                NotificationHelper.NOTIFICATION_ID_VPN,
-                NotificationHelper.buildLoadingNotification(this),
-            )
+            notificationPublisher.startForeground(this, VpnNotificationContent.Loading)
         } catch (e: Exception) {
             Log.e(TAG, "startForeground failed", e)
             foregroundFailure = ProxyServiceStatus(
@@ -137,12 +138,17 @@ class MishkaXTunService : VpnService() {
         // 监听动态通知设置变化，实时切换通知样式
         notificationRefreshJob = scope.launch {
             lifetime.awaitPredecessor()
-            ProxyServiceBridge.notificationRefresh.collect {
+            ProxyServiceBridge.notificationRefresh.collect { reason ->
+                if (reason == NotificationRefreshReason.Settings) {
+                    notificationPublisher.refresh()
+                    return@collect
+                }
                 val state = ProxyServiceBridge.state.value
                 if (state.state == ProxyState.Running && state.tunMode == TunMode.Vpn) {
                     dynamicNotification.stop()
                     dynamicNotification.startOrFallbackStatic(
                         PlatformStorage(this@MishkaXTunService),
+                        TunMode.Vpn,
                     )
                 }
             }
@@ -318,7 +324,7 @@ class MishkaXTunService : VpnService() {
                     }
                 }
                 if (!published) throw CancellationException("VPN Service destroyed before startup completed")
-                dynamicNotification.startOrFallbackStatic(storage)
+                dynamicNotification.startOrFallbackStatic(storage, TunMode.Vpn)
                 val workDir = subscriptionId?.let { ProfileFileOps.getSubscriptionDir(this@MishkaXTunService, it) }
                     ?: ConfigGenerator.getWorkDir(this@MishkaXTunService)
                 startProcessMonitor(workDir, runGeneration)
@@ -511,6 +517,7 @@ class MishkaXTunService : VpnService() {
         commands.cancel()
         scope.cancel()
         dynamicNotification.stop()
+        notificationPublisher.releaseService(this)
         // 后继实例必须等待这一代完成收尾，不能在旧核心仍占端口/持 fd 时 fork 新核心。
         val teardown = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         teardown.launch {

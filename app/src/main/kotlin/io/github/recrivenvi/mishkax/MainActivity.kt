@@ -41,6 +41,7 @@ import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.ProxyServiceController
 import io.github.recrivenvi.mishkax.platform.StorageKeys
 import io.github.recrivenvi.mishkax.platform.WifiPolicyController
+import io.github.recrivenvi.mishkax.platform.privileged.DeviceCapabilityProvider
 import io.github.recrivenvi.mishkax.service.RootHelper
 import io.github.recrivenvi.mishkax.ui.theme.ThemeConfig
 import io.github.recrivenvi.mishkax.ui.theme.readThemeConfig
@@ -54,6 +55,7 @@ import io.github.recrivenvi.mishkax.viewmodel.HomeViewModel
 import io.github.recrivenvi.mishkax.viewmodel.LogViewModel
 import io.github.recrivenvi.mishkax.viewmodel.MetaSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.NetworkSettingsViewModel
+import io.github.recrivenvi.mishkax.viewmodel.NotificationSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.OverrideProfileViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProviderViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProxyViewModel
@@ -64,6 +66,7 @@ private const val STATE_DEEPLINK_NONCE = "deeplink_nonce"
 class MainActivity : ComponentActivity() {
 
     private lateinit var serviceController: ProxyServiceController
+    private lateinit var capabilityProvider: DeviceCapabilityProvider
     private lateinit var homeViewModel: HomeViewModel
     private lateinit var subscriptionViewModel: SubscriptionViewModel
     private lateinit var overrideProfileViewModel: OverrideProfileViewModel
@@ -73,6 +76,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var connectionViewModel: ConnectionViewModel
     private lateinit var dnsQueryViewModel: DnsQueryViewModel
     private lateinit var networkSettingsViewModel: NetworkSettingsViewModel
+    private lateinit var notificationSettingsViewModel: NotificationSettingsViewModel
     private lateinit var metaSettingsViewModel: MetaSettingsViewModel
     private lateinit var externalControlViewModel: ExternalControlViewModel
     private lateinit var automationViewModel: AutomationViewModel
@@ -159,6 +163,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { profileProcessor.cleanupResidual() }
         io.github.recrivenvi.mishkax.ui.platform.IconDiskCache.init(this)
         serviceController = get()
+        capabilityProvider = get()
         // VPN 授权走 Activity Result API：MainActivity 注册 launcher，由 ProxyServiceController 触发，
         // 授权通过后回调里重新 startProxy（此时已持权限，直接拉起 Service）
         vpnPermissionLauncher = registerForActivityResult(
@@ -197,6 +202,7 @@ class MainActivity : ComponentActivity() {
         connectionViewModel = get()
         dnsQueryViewModel = get()
         networkSettingsViewModel = get()
+        notificationSettingsViewModel = get()
         metaSettingsViewModel = get()
         externalControlViewModel = get()
         automationViewModel = get()
@@ -257,6 +263,7 @@ class MainActivity : ComponentActivity() {
                 connectionViewModel = connectionViewModel,
                 dnsQueryViewModel = dnsQueryViewModel,
                 networkSettingsViewModel = networkSettingsViewModel,
+                notificationSettingsViewModel = notificationSettingsViewModel,
                 metaSettingsViewModel = metaSettingsViewModel,
                 externalControlViewModel = externalControlViewModel,
                 automationViewModel = automationViewModel,
@@ -399,6 +406,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         latestThemeConfig?.let(::updateEdgeToEdge)
+        capabilityProvider.refreshNotificationCapabilities()
         serviceController.verifyAndSyncState()
     }
 

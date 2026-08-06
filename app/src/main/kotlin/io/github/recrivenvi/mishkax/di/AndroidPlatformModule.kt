@@ -11,7 +11,10 @@ import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.PlatformSystemInfo
 import io.github.recrivenvi.mishkax.platform.ProxyServiceController
 import io.github.recrivenvi.mishkax.platform.WifiPolicyController
+import io.github.recrivenvi.mishkax.platform.privileged.DeviceCapabilityProvider
+import io.github.recrivenvi.mishkax.platform.privileged.DeviceCapabilityProviderImpl
 import io.github.recrivenvi.mishkax.service.ProfileUpdateScheduler
+import io.github.recrivenvi.mishkax.service.VpnNotificationPublisher
 
 /**
  * Android 平台单例：均绑定 application Context（`androidContext()`）。
@@ -21,6 +24,9 @@ val androidPlatformModule: Module = module {
     single { getAppDatabase(androidContext()) }
     single { PlatformStorage(androidContext()) }
     single { PlatformSystemInfo(androidContext()) }
+    single<DeviceCapabilityProvider> { DeviceCapabilityProviderImpl(androidContext()) }
+    // 启动时检查上次进程退出时未完成的联网恢复。
+    single(createdAtStart = true) { VpnNotificationPublisher(androidContext(), get(), get(), get()) }
     single { ProxyServiceController(androidContext()) }
     single { AppListProvider(androidContext()) }
     single { WifiPolicyController(androidContext()) }

@@ -15,6 +15,7 @@ plugins {
 }
 
 dependencies {
+    compileOnly(projects.hiddenApi)
     baselineProfile(projects.baselineprofile)
     ksp(libs.androidx.room3.compiler)
     implementation(platform(libs.koin.bom))
@@ -26,10 +27,15 @@ dependencies {
     implementation(libs.bundles.ktor)
     implementation(libs.bundles.miuix)
     implementation(libs.androidx.activity)
+    implementation(projects.appProcess)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.hiddenapibypass)
+    implementation(libs.focus.api)
     implementation(libs.quickie.bundled)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     implementation(libs.scripta.editor)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
@@ -77,6 +83,7 @@ android {
         }
     }
     buildFeatures {
+        aidl = true
         buildConfig = true
     }
     compileSdk {

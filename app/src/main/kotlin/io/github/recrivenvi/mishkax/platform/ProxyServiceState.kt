@@ -53,9 +53,8 @@ object ProxyServiceBridge {
     private val _startupProgress = MutableStateFlow<StartupProgress?>(null)
     val startupProgress: StateFlow<StartupProgress?> = _startupProgress.asStateFlow()
 
-    // 通知刷新事件，设置页切换动态通知时触发
-    private val _notificationRefresh = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val notificationRefresh: SharedFlow<Unit> = _notificationRefresh.asSharedFlow()
+    private val _notificationRefresh = MutableSharedFlow<NotificationRefreshReason>(extraBufferCapacity = 8)
+    val notificationRefresh: SharedFlow<NotificationRefreshReason> = _notificationRefresh.asSharedFlow()
 
     fun updateState(status: ProxyServiceStatus, startupProgress: StartupProgress? = null) {
         synchronized(stateLock) {
@@ -100,7 +99,12 @@ object ProxyServiceBridge {
         }
     }
 
-    fun requestNotificationRefresh() {
-        _notificationRefresh.tryEmit(Unit)
+    fun requestNotificationRefresh(reason: NotificationRefreshReason = NotificationRefreshReason.Content) {
+        _notificationRefresh.tryEmit(reason)
     }
+}
+
+enum class NotificationRefreshReason {
+    Content,
+    Settings,
 }

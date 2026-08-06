@@ -41,15 +41,24 @@ object RootHelper {
     private const val DRAIN_JOIN_MS = 500L
     private const val START_ROOT_TIMEOUT_MS = 10_000L
 
-    fun hasRootAccess(): Boolean {
+    fun hasRootAccess(): Boolean = probeRoot() != null
+
+    // 一次 su 完成授权检测。无法识别管理器不影响 Root 能力。
+    internal fun probeRoot(): String? {
+        val command = """
+            [ "$(id -u)" = 0 ] || exit 1
+            export PATH=${'$'}PATH:/data/adb/ksu/bin:/data/adb/ap/bin:/data/adb/magisk/bin
+            for name in ksud magisk apd; do
+                if command -v "${'$'}name" >/dev/null; then echo "${'$'}name"; exit 0; fi
+            done
+            echo root
+        """.trimIndent()
         return try {
-            val process = ProcessBuilder("su", "-c", "id")
-                .redirectErrorStream(true)
-                .start()
+            val process = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
             val (code, output) = awaitDrained(process, timeoutSeconds = 3)
-            code == 0 && output.contains("uid=0")
+            output.lineSequence().lastOrNull()?.takeIf { code == 0 }
         } catch (_: Exception) {
-            false
+            null
         }
     }
 

@@ -35,4 +35,6 @@ includeBuild("build-logic")
 includeBuild("scripta")
 
 include(":app")
+include(":app-process")
 include(":baselineprofile")
+include(":hidden-api")

@@ -34,7 +34,7 @@ object BootSession {
     }
 
     /** 系统开机计数；键不存在时 `getInt` 抛异常，取不到一律按 null 处理 */
-    private fun bootCount(context: Context): Int? =
+    internal fun bootCount(context: Context): Int? =
         runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT) }
             .getOrNull()
             ?.takeIf { it > 0 }

@@ -13,6 +13,7 @@ import io.github.recrivenvi.mishkax.viewmodel.HomeViewModel
 import io.github.recrivenvi.mishkax.viewmodel.LogViewModel
 import io.github.recrivenvi.mishkax.viewmodel.MetaSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.NetworkSettingsViewModel
+import io.github.recrivenvi.mishkax.viewmodel.NotificationSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.OverrideProfileViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProviderViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProxyViewModel
@@ -46,6 +47,7 @@ val viewModelModule = module {
     }
     single { AppProxyViewModel(get(), get(), get()) }
     single { NetworkSettingsViewModel(get()) }
+    single { NotificationSettingsViewModel(get(), get()) }
     single { MetaSettingsViewModel(get()) }
     single { ExternalControlViewModel(get()) }
     single { AutomationViewModel(get()) }

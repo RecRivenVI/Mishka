@@ -6,8 +6,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
+import androidx.core.app.NotificationCompat
+import com.xzakota.hyper.notification.focus.FocusNotification
 import io.github.recrivenvi.mishkax.MainActivity
 import io.github.recrivenvi.mishkax.R
+import io.github.recrivenvi.mishkax.platform.TunMode
+import io.github.recrivenvi.mishkax.platform.VpnNotificationStyle
 import io.github.recrivenvi.mishkax.service.NotificationHelper.PROFILE_PROGRESS_ID_BASE
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -97,69 +102,197 @@ object NotificationHelper {
 
     // === VPN 通知 ===
 
-    fun buildNotification(context: Context, title: String, content: String): Notification {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+    private fun buildStandardNotification(
+        context: Context,
+        values: ContentValues,
+        dynamic: Boolean,
+    ): Notification = Notification.Builder(context, CHANNEL_VPN)
+        .setContentTitle(values.title)
+        .setContentText(values.body)
+        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setContentIntent(contentIntent(context))
+        .setOngoing(true)
+        .setOnlyAlertOnce(dynamic)
+        .setShowWhen(!dynamic)
+        .setCategory(Notification.CATEGORY_SERVICE)
+        .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        .build()
 
-        return Notification.Builder(context, CHANNEL_VPN)
+    private fun tunnelModeText(context: Context, tunMode: TunMode): String = context.getString(
+        when (tunMode) {
+            TunMode.Vpn -> R.string.settings_tun_mode_vpn
+            TunMode.RootTun -> R.string.settings_tun_mode_root_tun
+            TunMode.RootTproxy -> R.string.settings_tun_mode_root_tproxy
+        },
+    )
+
+    private fun compactTunnelModeText(tunMode: TunMode): String = when (tunMode) {
+        TunMode.Vpn -> "VPN"
+        TunMode.RootTun -> "TUN"
+        TunMode.RootTproxy -> "TPROXY"
+    }
+
+    fun buildVpnNotification(
+        context: Context,
+        content: VpnNotificationContent,
+        style: VpnNotificationStyle,
+        outerGlow: Boolean,
+    ): Notification {
+        val values = contentValues(context, content)
+        return when (style) {
+            VpnNotificationStyle.Standard ->
+                buildStandardNotification(context, values, content is VpnNotificationContent.Dynamic)
+
+            VpnNotificationStyle.LiveActivity ->
+                buildLiveActivityNotification(
+                    context = context,
+                    title = values.title,
+                    content = values.body,
+                    shortText = values.shortText,
+                )
+
+            VpnNotificationStyle.MiIsland ->
+                buildMiIslandNotification(
+                    context = context,
+                    title = values.title,
+                    content = values.body,
+                    shortText = values.shortText,
+                    outerGlow = outerGlow,
+                )
+        }
+    }
+
+    private fun contentValues(
+        context: Context,
+        content: VpnNotificationContent,
+    ): ContentValues =
+        when (content) {
+            VpnNotificationContent.Loading -> ContentValues(
+                title = context.getString(R.string.app_name),
+                body = context.getString(R.string.notification_loading),
+                shortText = context.getString(R.string.notification_short_starting),
+            )
+
+            is VpnNotificationContent.Running -> {
+                val modeText = tunnelModeText(context, content.tunMode)
+                ContentValues(
+                    title = context.getString(R.string.notification_running_title),
+                    body = context.getString(R.string.notification_running_content, modeText),
+                    shortText = compactTunnelModeText(content.tunMode),
+                )
+            }
+
+            is VpnNotificationContent.Dynamic -> ContentValues(
+                title = content.profileName + " • " + content.uploadTotal + "↑ " + content.downloadTotal + "↓",
+                body = content.uploadSpeed + "↑ " + content.downloadSpeed + "↓",
+                shortText = compactTunnelModeText(content.tunMode),
+            )
+        }
+
+    private data class ContentValues(
+        val title: String,
+        val body: String,
+        val shortText: String,
+    )
+
+    private fun buildLiveActivityNotification(
+        context: Context,
+        title: String,
+        content: String,
+        shortText: String,
+    ): Notification {
+        return NotificationCompat.Builder(context, CHANNEL_VPN)
             .setContentTitle(title)
             .setContentText(content)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentIntent(pendingIntent)
+            .setContentIntent(contentIntent(context))
+            .setShortCriticalText(shortText)
+            .setRequestPromotedOngoing(true)
             .setOngoing(true)
-            .setCategory(Notification.CATEGORY_SERVICE)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
 
-    fun buildLoadingNotification(context: Context): Notification {
-        return buildNotification(
-            context,
-            context.getString(R.string.app_name),
-            context.getString(R.string.notification_loading),
-        )
-    }
-
-    fun buildRunningNotification(context: Context, mode: String = "VpnService"): Notification {
-        return buildNotification(
-            context,
-            context.getString(R.string.notification_running_title),
-            context.getString(R.string.notification_running_content, mode)
-        )
-    }
-
-    fun buildDynamicNotification(
+    private fun buildMiIslandNotification(
         context: Context,
-        profileName: String,
-        uploadTotal: String,
-        downloadTotal: String,
-        uploadSpeed: String,
-        downloadSpeed: String,
+        title: String,
+        content: String,
+        shortText: String,
+        outerGlow: Boolean,
     ): Notification {
+        val builder = NotificationCompat.Builder(context, CHANNEL_VPN)
+            .setContentTitle(title)
+            .setContentText(content)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentIntent(contentIntent(context))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+
+        val islandExtras = FocusNotification.buildV3 {
+            val iconKey = createPicture(
+                "mishkax_icon",
+                Icon.createWithResource(context, R.mipmap.ic_launcher),
+            )
+            updatable = true
+            ticker = title
+            tickerPic = iconKey
+            islandFirstFloat = true
+            enableFloat = false
+            if (outerGlow) outEffectSrc = "outer_glow"
+
+            island {
+                islandProperty = 1
+                bigIslandArea {
+                    imageTextInfoLeft {
+                        type = 1
+                        picInfo {
+                            type = 1
+                            pic = iconKey
+                        }
+                    }
+                    imageTextInfoRight {
+                        type = 3
+                        textInfo {
+                            this.title = shortText
+                        }
+                    }
+                }
+                smallIslandArea {
+                    picInfo {
+                        type = 1
+                        pic = iconKey
+                    }
+                }
+            }
+
+            iconTextInfo {
+                this.title = title
+                this.content = content
+                animIconInfo {
+                    type = 0
+                    src = iconKey
+                }
+            }
+        }
+
+        return builder.addExtras(islandExtras).build()
+    }
+
+    private fun contentIntent(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
-        val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent,
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-
-        return Notification.Builder(context, CHANNEL_VPN)
-            .setContentTitle("$profileName • $uploadTotal↑ $downloadTotal↓")
-            .setContentText("$uploadSpeed↑ $downloadSpeed↓")
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setShowWhen(false)
-            .setCategory(Notification.CATEGORY_SERVICE)
-            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-            .build()
     }
 
     fun buildWifiPolicyServiceNotification(context: Context): Notification {

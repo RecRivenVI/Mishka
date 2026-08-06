@@ -23,6 +23,7 @@ import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.StorageKeys
 import io.github.recrivenvi.mishkax.platform.SystemDnsObserver
 import io.github.recrivenvi.mishkax.platform.initToastPlatform
+import io.github.recrivenvi.mishkax.platform.privileged.DeviceCapabilityProvider
 import io.github.recrivenvi.mishkax.service.NotificationHelper
 import io.github.recrivenvi.mishkax.service.ProfileFileOps
 import io.github.recrivenvi.mishkax.service.ProfileUpdateScheduler
@@ -41,8 +42,12 @@ class MishkaXApplication : Application() {
     // 自动更新闹钟随 imported 表对账，进程一起就接上（后台服务拉起的进程同样需要）
     private val updateScheduler: ProfileUpdateScheduler by inject()
     private val appScope: CoroutineScope by inject()
+    private val capabilityProvider: DeviceCapabilityProvider by inject()
 
     override fun onCreate() {
+        HiddenApiBypass.addHiddenApiExemptions(
+            "Landroid/content/pm/ApplicationInfo;->setEnableOnBackInvokedCallback",
+        )
         super.onCreate()
         instance = this
         startKoin {
@@ -51,6 +56,7 @@ class MishkaXApplication : Application() {
         }
         initToastPlatform(this)
         NotificationHelper.createChannels(this)
+        capabilityProvider.refreshNotificationCapabilities()
         extractGeoFiles()
         // 必须在 extractGeoFiles 之后；UA 用订阅服务白名单接受的字符串
         MishkaXCoreBridge.init(
@@ -80,7 +86,6 @@ class MishkaXApplication : Application() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val prefs = getSharedPreferences("mishkax_prefs", MODE_PRIVATE)
             val enable = prefs.getString("predictive_back", "false") == "true"
-            HiddenApiBypass.addHiddenApiExemptions("Landroid/content/pm/ApplicationInfo;->setEnableOnBackInvokedCallback")
             setEnableOnBackInvokedCallback(applicationInfo, enable)
         }
     }

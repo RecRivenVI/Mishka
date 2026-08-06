@@ -29,6 +29,7 @@ import io.github.recrivenvi.mishkax.domain.model.resolveExternalController
 import io.github.recrivenvi.mishkax.platform.AppListProvider
 import io.github.recrivenvi.mishkax.platform.BootSession
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
+import io.github.recrivenvi.mishkax.platform.NotificationRefreshReason
 import io.github.recrivenvi.mishkax.platform.ProxyServiceBridge
 import io.github.recrivenvi.mishkax.platform.ProxyServiceController
 import io.github.recrivenvi.mishkax.platform.ProxyServiceStatus
@@ -69,8 +70,11 @@ class MishkaXRootService : Service() {
     // 跑在 Default 上会长时间占住数个 CPU 池线程，与 Compose 重组、导入管线抢同一批核
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val runner by lazy { MihomoRunner(this) }
+    private val notificationPublisher: VpnNotificationPublisher by inject()
     private val dynamicNotification by lazy {
-        DynamicNotificationManager(this, scope, MishkaXApplication.instance.connectionManager)
+        DynamicNotificationManager(
+            this, scope, MishkaXApplication.instance.connectionManager, notificationPublisher,
+        )
     }
 
     // 取 Koin 单例而非自建：store 的内存值是权威值，自建实例读不到 UI 侧刚落的设置
@@ -153,10 +157,7 @@ class MishkaXRootService : Service() {
         super.onCreate()
         NotificationHelper.createChannels(this)
         try {
-            startForeground(
-                NotificationHelper.NOTIFICATION_ID_VPN,
-                NotificationHelper.buildLoadingNotification(this),
-            )
+            notificationPublisher.startForeground(this, VpnNotificationContent.Loading)
         } catch (e: Exception) {
             Log.e(TAG, "startForeground failed", e)
             ProxyServiceBridge.updateState(
@@ -172,7 +173,11 @@ class MishkaXRootService : Service() {
         foregroundReady = true
         // 监听动态通知设置变化，实时切换通知样式
         notificationRefreshJob = scope.launch {
-            ProxyServiceBridge.notificationRefresh.collect {
+            ProxyServiceBridge.notificationRefresh.collect { reason ->
+                if (reason == NotificationRefreshReason.Settings) {
+                    notificationPublisher.refresh()
+                    return@collect
+                }
                 val state = ProxyServiceBridge.state.value
                 if (state.state == ProxyState.Running && isRootRunning(state.tunMode)) {
                     dynamicNotification.stop()
@@ -1149,6 +1154,7 @@ class MishkaXRootService : Service() {
         // 只停还在轮询的监控。已经确认进程死亡的回写在 cleanupScope，不能在这里 cancel。
         monitorJob?.cancel()
         dynamicNotification.stop()
+        notificationPublisher.releaseService(this)
         // 注意：onDestroy 不 kill mihomo，让它继续运行以便重连。
         // 也不在主线程 join 监控：已进入 NonCancellable 的 release 会活过 scope.cancel()，
         // 由沙箱代次保证它不会删掉下一个 Service 刚 prepare 的目录。

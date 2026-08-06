@@ -35,6 +35,7 @@ import io.github.recrivenvi.mishkax.viewmodel.HomeViewModel
 import io.github.recrivenvi.mishkax.viewmodel.LogViewModel
 import io.github.recrivenvi.mishkax.viewmodel.MetaSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.NetworkSettingsViewModel
+import io.github.recrivenvi.mishkax.viewmodel.NotificationSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.OverrideProfileViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProviderViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProxyViewModel
@@ -58,6 +59,7 @@ fun App(
     connectionViewModel: ConnectionViewModel? = null,
     dnsQueryViewModel: DnsQueryViewModel? = null,
     networkSettingsViewModel: NetworkSettingsViewModel? = null,
+    notificationSettingsViewModel: NotificationSettingsViewModel? = null,
     metaSettingsViewModel: MetaSettingsViewModel? = null,
     externalControlViewModel: ExternalControlViewModel? = null,
     automationViewModel: AutomationViewModel? = null,
@@ -109,6 +111,7 @@ fun App(
                     connectionViewModel = connectionViewModel,
                     dnsQueryViewModel = dnsQueryViewModel,
                     networkSettingsViewModel = networkSettingsViewModel,
+                    notificationSettingsViewModel = notificationSettingsViewModel,
                     metaSettingsViewModel = metaSettingsViewModel,
                     externalControlViewModel = externalControlViewModel,
                     automationViewModel = automationViewModel,

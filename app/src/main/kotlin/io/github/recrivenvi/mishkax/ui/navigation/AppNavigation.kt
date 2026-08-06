@@ -95,6 +95,7 @@ import io.github.recrivenvi.mishkax.ui.screen.settings.FileManagerEditorScreen
 import io.github.recrivenvi.mishkax.ui.screen.settings.FileManagerScreen
 import io.github.recrivenvi.mishkax.ui.screen.settings.MetaSettingsScreen
 import io.github.recrivenvi.mishkax.ui.screen.settings.NetworkSettingsScreen
+import io.github.recrivenvi.mishkax.ui.screen.settings.NotificationSettingsScreen
 import io.github.recrivenvi.mishkax.ui.screen.settings.RootSettingsScreen
 import io.github.recrivenvi.mishkax.ui.screen.settings.SettingsScreen
 import io.github.recrivenvi.mishkax.ui.screen.settings.ThemeSettingsScreen
@@ -126,6 +127,7 @@ import io.github.recrivenvi.mishkax.viewmodel.HomeViewModel
 import io.github.recrivenvi.mishkax.viewmodel.LogViewModel
 import io.github.recrivenvi.mishkax.viewmodel.MetaSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.NetworkSettingsViewModel
+import io.github.recrivenvi.mishkax.viewmodel.NotificationSettingsViewModel
 import io.github.recrivenvi.mishkax.viewmodel.OverrideProfileViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProviderViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProxyViewModel
@@ -217,6 +219,7 @@ fun AppNavigation(
     connectionViewModel: ConnectionViewModel? = null,
     dnsQueryViewModel: DnsQueryViewModel? = null,
     networkSettingsViewModel: NetworkSettingsViewModel? = null,
+    notificationSettingsViewModel: NotificationSettingsViewModel? = null,
     metaSettingsViewModel: MetaSettingsViewModel? = null,
     externalControlViewModel: ExternalControlViewModel? = null,
     automationViewModel: AutomationViewModel? = null,
@@ -389,6 +392,13 @@ fun AppNavigation(
 
             is Route.NetworkSettings -> networkSettingsViewModel?.let {
                 NetworkSettingsScreen(
+                    viewModel = it,
+                    onBack = onPop,
+                )
+            }
+
+            is Route.NotificationSettings -> notificationSettingsViewModel?.let {
+                NotificationSettingsScreen(
                     viewModel = it,
                     onBack = onPop,
                 )
@@ -841,6 +851,7 @@ private fun MainPage(
                                         onNavigateOverrides = { navigateSettings(Route.OverrideList) },
                                         onNavigateBackup = { navigateSettings(Route.BackupRestore) },
                                         onNavigateAbout = { navigateSettings(Route.About) },
+                                        onNavigateNotificationSettings = { navigateSettings(Route.NotificationSettings) },
                                         bootStartManager = bootStartManager,
                                         storage = storage,
                                         onHideTaskCardChange = onHideTaskCardChange,
@@ -933,6 +944,7 @@ private fun MainPage(
                             onNavigateOverrides = { navigateSettings(Route.OverrideList) },
                             onNavigateBackup = { navigateSettings(Route.BackupRestore) },
                             onNavigateAbout = { navigateSettings(Route.About) },
+                            onNavigateNotificationSettings = { navigateSettings(Route.NotificationSettings) },
                             bootStartManager = bootStartManager,
                             storage = storage,
                             onHideTaskCardChange = onHideTaskCardChange,
@@ -991,6 +1003,7 @@ private fun MainPage(
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
+                popupHost = {},
                 bottomBar = {
                     when (themeConfig.floatingBottomBarStyle) {
                         FloatingBottomBarStyle.Glass -> {
@@ -1160,6 +1173,7 @@ private fun Route.isSettingsPaneRoute(): Boolean = when (this) {
     is Route.VpnSettings,
     is Route.RootSettings,
     is Route.NetworkSettings,
+    is Route.NotificationSettings,
     is Route.MetaSettings,
     is Route.ExternalControl,
     is Route.Automation,
@@ -1190,6 +1204,7 @@ private fun NavEntryBuilder.registerSettingsEntries(
     entry<Route.VpnSettings>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
     entry<Route.RootSettings>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
     entry<Route.NetworkSettings>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
+    entry<Route.NotificationSettings>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
     entry<Route.MetaSettings>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
     entry<Route.AppProxy>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
     entry<Route.WifiPolicy>(swipeDismiss = swipeDismiss) { route -> settingsDetailRenderer(route, onPush, onPop) }
