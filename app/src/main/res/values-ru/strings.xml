@@ -199,6 +199,8 @@
     <string name="subscription_no_config">Нет конфигураций</string>
     <string name="subscription_tap_add">Нажмите +, чтобы добавить конфигурацию</string>
     <string name="subscription_type_unsupported">Эта версия не поддерживает данный тип подписки</string>
+    <string name="subscription_default_group">По умолчанию</string>
+    <string name="subscription_ninja_group">Ninja</string>
     <string name="subscription_in_use">Используется</string>
     <string name="subscription_config">Конфигурация</string>
     <string name="subscription_used_traffic">Использовано %1$s / %2$s</string>

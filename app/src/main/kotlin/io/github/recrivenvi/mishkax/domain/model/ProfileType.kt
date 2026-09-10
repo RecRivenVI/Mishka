@@ -6,11 +6,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 @JvmInline
 value class ProfileType(val name: String) {
-    val isSupported: Boolean get() = this == File || this == Url || this == External
+    val isSupported: Boolean get() = this == File || isRemote || this == External
+    val isRemote: Boolean get() = this == Url || this == Ninja
+
+    fun effectiveUserAgent(value: String): String =
+        if (this == Ninja) NINJA_USER_AGENT else value.trim()
 
     companion object {
         val File = ProfileType("File")
         val Url = ProfileType("Url")
         val External = ProfileType("External")
+        val Ninja = ProfileType("Ninja")
+        const val NINJA_USER_AGENT = "clash-ninja/v2.4.0"
     }
 }

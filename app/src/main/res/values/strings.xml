@@ -219,6 +219,8 @@
     <string name="subscription_no_config">No configs</string>
     <string name="subscription_tap_add">Tap + to add a config</string>
     <string name="subscription_type_unsupported">This version does not support this subscription type</string>
+    <string name="subscription_default_group">Default</string>
+    <string name="subscription_ninja_group">Ninja</string>
     <string name="subscription_in_use">Active</string>
     <string name="subscription_config">Config</string>
     <string name="subscription_used_traffic">Used %1$s / %2$s</string>

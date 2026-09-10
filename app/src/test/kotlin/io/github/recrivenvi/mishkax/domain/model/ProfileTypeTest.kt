@@ -32,6 +32,15 @@ class ProfileTypeTest {
         assertEquals("FutureProfile", converter.fromType(restored))
     }
 
+    @Test
+    fun fixedIdentityAppliesToNewAndRestoredRemoteProfiles() {
+        val type = converter.toType("Ninja")
+        assertTrue(type.isSupported && type.isRemote)
+        assertEquals(ProfileType.NINJA_USER_AGENT, type.effectiveUserAgent(""))
+        assertEquals(ProfileType.NINJA_USER_AGENT, type.effectiveUserAgent("old agent"))
+        assertEquals("custom", ProfileType.Url.effectiveUserAgent(" custom "))
+    }
+
     @Test(expected = ImportError.UnsupportedType::class)
     fun pendingUnknownTypeCannotBeApplied() {
         PendingEntity("id", "test", ProfileType("FutureProfile"), "https://example.org/profile", createdAt = 0)

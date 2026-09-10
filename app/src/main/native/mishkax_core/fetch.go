@@ -6,6 +6,7 @@ package main
 import "C"
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -28,6 +29,7 @@ import (
 	"github.com/metacubex/bbolt"
 	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/config"
+	ninjaSubscription "github.com/metacubex/mihomo/transport/ninja/subscription"
 )
 
 const fetchTimeout = 60 * time.Second
@@ -62,6 +64,7 @@ func mishkaxFetchAndValid(
 	force C.int,
 	cHttpProxy *C.char,
 	cUserAgent *C.char,
+	ninjaMode C.int,
 	token C.int,
 ) *C.char {
 	return guardString(func() string {
@@ -75,7 +78,7 @@ func mishkaxFetchAndValid(
 		defer cancelRegistry.Delete(int32(token))
 		defer progressStore.Delete(int32(token))
 
-		result, err := runFetchAndValid(ctx, int32(token), workDir, rawURL, force != 0, httpProxy, userAgent)
+		result, err := runFetchAndValid(ctx, int32(token), workDir, rawURL, force != 0, httpProxy, userAgent, ninjaMode != 0)
 		if err != nil {
 			return "error: " + err.Error()
 		}
@@ -91,6 +94,7 @@ func runFetchAndValid(
 	force bool,
 	httpProxy string,
 	userAgent string,
+	ninja bool,
 ) (*FetchResult, error) {
 	if err := os.MkdirAll(workDir, 0700); err != nil {
 		return nil, fmt.Errorf("create workDir: %w", err)
@@ -118,7 +122,7 @@ func runFetchAndValid(
 			Progress:    -1,
 			MaxProgress: -1,
 		})
-		if err := fetchURL(ctx, u, configPath, result, effectiveUA, httpProxy); err != nil {
+		if err := fetchURL(ctx, u, configPath, result, effectiveUA, httpProxy, ninja); err != nil {
 			return nil, err
 		}
 	}
@@ -200,7 +204,7 @@ func newFetchRequest(ctx context.Context, u *url.URL, header http.Header) (*http
 	return req, nil
 }
 
-func fetchURL(ctx context.Context, u *url.URL, dest string, result *FetchResult, userAgent, proxyURL string) error {
+func fetchURL(ctx context.Context, u *url.URL, dest string, result *FetchResult, userAgent, proxyURL string, ninja bool) error {
 	scheme := strings.ToLower(u.Scheme)
 	if scheme != "http" && scheme != "https" {
 		return fmt.Errorf("unsupported scheme %s", u.Scheme)
@@ -233,7 +237,19 @@ func fetchURL(ctx context.Context, u *url.URL, dest string, result *FetchResult,
 	if err := os.MkdirAll(P.Dir(dest), 0700); err != nil {
 		return err
 	}
-	n, err := writeFileAtomic(dest, resp.Body)
+	var content io.Reader = resp.Body
+	if ninja {
+		body, readErr := io.ReadAll(io.LimitReader(resp.Body, ninjaSubscription.MaxBytes+1))
+		if readErr != nil {
+			return readErr
+		}
+		processed, processErr := ninjaSubscription.Process(body, resp.Header.Get("subscription-pass-info"))
+		if processErr != nil {
+			return processErr
+		}
+		content = bytes.NewReader(processed)
+	}
+	n, err := writeFileAtomic(dest, content)
 	if err != nil {
 		return err
 	}

@@ -217,6 +217,8 @@
     <string name="subscription_no_config">尚無設定檔</string>
     <string name="subscription_tap_add">點選右上角 + 新增設定檔</string>
     <string name="subscription_type_unsupported">目前版本不支援此訂閱類型</string>
+    <string name="subscription_default_group">預設</string>
+    <string name="subscription_ninja_group">Ninja</string>
     <string name="subscription_in_use">使用中</string>
     <string name="subscription_config">設定檔</string>
     <string name="subscription_used_traffic">已用 %1$s / %2$s</string>

@@ -262,13 +262,34 @@ private fun SubscriptionItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = subscription.name.ifBlank { stringResource(R.string.subscription_config) },
+            Row(
                 modifier = Modifier.weight(1f),
-                fontSize = 17.sp,
-                fontWeight = FontWeight(550),
-                color = MiuixTheme.colorScheme.onSurface,
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = displayName,
+                    modifier = Modifier.weight(1f, fill = false),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight(550),
+                    color = MiuixTheme.colorScheme.onSurface,
+                )
+                if (subscription.type == ProfileType.Ninja) {
+                    val ninjaColor = StatusColors.ninja
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.subscription_ninja_group),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight(750),
+                        color = ninjaColor,
+                        modifier = Modifier
+                            .squircleBackground(ninjaColor.copy(alpha = 0.15f), 6.dp)
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                    if (subscription.isActive) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                    }
+                }
+            }
             if (subscription.isActive) {
                 val activeColor = StatusColors.healthy
                 Text(

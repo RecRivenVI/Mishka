@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.recrivenvi.mishkax.R
+import io.github.recrivenvi.mishkax.domain.model.ProfileType
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.HintCard
@@ -56,6 +57,7 @@ fun SubscriptionAddUrlScreen(
     initialUrl: String = "",
     initialName: String = "",
     initialIntervalMinutes: Long = 0,
+    ninja: Boolean = false,
     onBack: () -> Unit = {},
     onSaved: () -> Unit = {},
 ) {
@@ -63,7 +65,7 @@ fun SubscriptionAddUrlScreen(
     val scrollBehavior = MiuixScrollBehavior()
     val nameState = rememberTextFieldState(initialText = initialName)
     val urlState = rememberTextFieldState(initialText = initialUrl)
-    val userAgentState = rememberTextFieldState()
+    val userAgentState = rememberTextFieldState(initialText = if (ninja) ProfileType.NINJA_USER_AGENT else "")
     val ageSecretKeyState = rememberTextFieldState()
     val intervalState = rememberTextFieldState(
         initialText = if (initialIntervalMinutes > 0) initialIntervalMinutes.toString() else "",
@@ -141,6 +143,7 @@ fun SubscriptionAddUrlScreen(
                     TextField(
                         state = userAgentState,
                         lineLimits = TextFieldLineLimits.SingleLine,
+                        enabled = !ninja,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
@@ -149,19 +152,21 @@ fun SubscriptionAddUrlScreen(
                         useLabelAsPlaceholder = true,
                     )
                 }
-                item(key = "age_secret_key_title") {
-                    SmallTitle(text = stringResource(R.string.subscription_age_secret_key))
-                }
-                item(key = "age_secret_key_field") {
-                    TextField(
-                        state = ageSecretKeyState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 6.dp),
-                        label = stringResource(R.string.subscription_age_secret_key_placeholder),
-                        useLabelAsPlaceholder = true,
-                    )
+                if (!ninja) {
+                    item(key = "age_secret_key_title") {
+                        SmallTitle(text = stringResource(R.string.subscription_age_secret_key))
+                    }
+                    item(key = "age_secret_key_field") {
+                        TextField(
+                            state = ageSecretKeyState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .padding(bottom = 6.dp),
+                            label = stringResource(R.string.subscription_age_secret_key_placeholder),
+                            useLabelAsPlaceholder = true,
+                        )
+                    }
                 }
                 item(key = "interval_field") {
                     SmallTitle(text = stringResource(R.string.subscription_auto_update))
@@ -187,8 +192,9 @@ fun SubscriptionAddUrlScreen(
                                 name = nameState.text.toString().trim(),
                                 url = urlState.text.toString(),
                                 interval = intervalMs,
+                                ninja = ninja,
                                 userAgent = userAgentState.text.toString().trim(),
-                                ageSecretKey = ageSecretKeyState.text.toString().trim(),
+                                ageSecretKey = if (ninja) "" else ageSecretKeyState.text.toString().trim(),
                                 onComplete = onSaved,
                             )
                         },

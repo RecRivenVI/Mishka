@@ -39,7 +39,7 @@ JNIEXPORT jstring JNICALL
 Java_io_github_recrivenvi_mishkax_data_bridge_MishkaXCoreBridge_nativeFetchAndValid(
         JNIEnv *env, jclass clazz,
         jstring jWorkDir, jstring jUrl, jboolean jForce, jstring jHttpProxy, jstring jUserAgent,
-        jint jToken) {
+        jboolean jNinja, jint jToken) {
     char *workDir = jstring_to_cstr(env, jWorkDir);
     char *url = jstring_to_cstr(env, jUrl);
     char *httpProxy = jstring_to_cstr(env, jHttpProxy);
@@ -51,6 +51,7 @@ Java_io_github_recrivenvi_mishkax_data_bridge_MishkaXCoreBridge_nativeFetchAndVa
             jForce ? 1 : 0,
             httpProxy ? httpProxy : "",
             userAgent ? userAgent : "",
+            jNinja ? 1 : 0,
             (int) jToken);
 
     free(workDir);

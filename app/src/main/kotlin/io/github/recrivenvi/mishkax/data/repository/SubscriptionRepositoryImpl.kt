@@ -286,7 +286,7 @@ class SubscriptionRepositoryImpl(
     override suspend fun validatePendingForCommit(uuid: String): Boolean {
         val pending = pendingDao.queryByUUID(uuid) ?: return false
         pending.enforceFieldValid()
-        return pending.type == ProfileType.Url && pending.source.isNotBlank()
+        return pending.type.isRemote && pending.source.isNotBlank()
     }
 
     override suspend fun commitPendingProfile(uuid: String) = profileLock.withLock {
@@ -530,8 +530,8 @@ sealed class ImportError(message: String) : Exception(message) {
  */
 fun PendingEntity.enforceFieldValid() {
     if (!type.isSupported) throw ImportError.UnsupportedType()
-    if (name.isBlank() && type != ProfileType.Url) throw ImportError.InvalidName()
-    if (type == ProfileType.Url) {
+    if (name.isBlank() && !type.isRemote) throw ImportError.InvalidName()
+    if (type.isRemote) {
         val lower = source.lowercase()
         if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
             throw ImportError.InvalidScheme(source)

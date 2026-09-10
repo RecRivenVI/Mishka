@@ -69,7 +69,8 @@ fun SubscriptionEditScreen(
 
     val nameState = key(uuid) { rememberTextFieldState(initialText = subscription?.name ?: "") }
     val urlState = key(uuid) { rememberTextFieldState(initialText = subscription?.url ?: "") }
-    val userAgentState = key(uuid) { rememberTextFieldState(initialText = subscription?.userAgent ?: "") }
+    val initialUserAgent = subscription?.let { it.type.effectiveUserAgent(it.userAgent) }.orEmpty()
+    val userAgentState = key(uuid) { rememberTextFieldState(initialText = initialUserAgent) }
     val ageSecretKeyState = key(uuid) { rememberTextFieldState(initialText = subscription?.ageSecretKey ?: "") }
     val intervalState = key(uuid) {
         rememberTextFieldState(
@@ -88,9 +89,10 @@ fun SubscriptionEditScreen(
     }
 
     val isFile = subscription.type == ProfileType.File
+    val ninja = subscription.type == ProfileType.Ninja
     val hasChanges = name != subscription.name ||
             url != subscription.url ||
-            userAgent.trim() != subscription.userAgent ||
+            userAgent.trim() != initialUserAgent ||
             ageSecretKey.trim() != subscription.ageSecretKey ||
             intervalMinutes != (if (subscription.interval > 0) (subscription.interval / 60000).toString() else "")
 
@@ -146,6 +148,7 @@ fun SubscriptionEditScreen(
                         SmallTitle(text = stringResource(R.string.subscription_user_agent))
                         TextField(
                             state = userAgentState,
+                            enabled = !ninja,
                             lineLimits = TextFieldLineLimits.SingleLine,
                             label = stringResource(R.string.subscription_user_agent_placeholder),
                             useLabelAsPlaceholder = true,
@@ -154,16 +157,18 @@ fun SubscriptionEditScreen(
                                 .padding(horizontal = 12.dp)
                                 .padding(bottom = 6.dp),
                         )
-                        SmallTitle(text = stringResource(R.string.subscription_age_secret_key))
-                        TextField(
-                            state = ageSecretKeyState,
-                            label = stringResource(R.string.subscription_age_secret_key_placeholder),
-                            useLabelAsPlaceholder = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 6.dp),
-                        )
+                        if (!ninja) {
+                            SmallTitle(text = stringResource(R.string.subscription_age_secret_key))
+                            TextField(
+                                state = ageSecretKeyState,
+                                label = stringResource(R.string.subscription_age_secret_key_placeholder),
+                                useLabelAsPlaceholder = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp)
+                                    .padding(bottom = 6.dp),
+                            )
+                        }
                         SmallTitle(text = stringResource(R.string.subscription_auto_update))
                         TextField(
                             state = intervalState,

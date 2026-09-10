@@ -30,6 +30,7 @@ import io.github.recrivenvi.mishkax.viewmodel.SubscriptionViewModel
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -45,6 +46,7 @@ fun SubscriptionAddScreen(
     onBack: () -> Unit = {},
     onPickFile: () -> Unit = {},
     onNavigateUrl: () -> Unit = {},
+    onNavigateNinjaUrl: () -> Unit = {},
     onScanQR: (() -> Unit)? = null,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
@@ -80,10 +82,10 @@ fun SubscriptionAddScreen(
                     top = innerPadding.calculateTopPadding(),
                 ),
             ) {
+                item(key = "default_title") { SmallTitle(text = stringResource(R.string.subscription_default_group)) }
                 groupedCardItems(
-                    keyPrefix = "subscription_add",
-                    outerTopPadding = 12.dp,
-                    outerBottomPadding = 0.dp,
+                    keyPrefix = "default_import",
+                    outerBottomPadding = 12.dp,
                     items = buildList {
                         add(
                             CardItem("file") {
@@ -118,6 +120,19 @@ fun SubscriptionAddScreen(
                             )
                         }
                     },
+                )
+                item(key = "ninja_title") { SmallTitle(text = stringResource(R.string.subscription_ninja_group)) }
+                groupedCardItems(
+                    keyPrefix = "ninja_import",
+                    outerBottomPadding = 12.dp,
+                    items = listOf(CardItem("url") {
+                        ArrowPreference(
+                            title = stringResource(R.string.subscription_url),
+                            summary = stringResource(R.string.subscription_url_summary),
+                            enabled = !uiState.isLoading,
+                            onClick = onNavigateNinjaUrl,
+                        )
+                    }),
                 )
                 if (uiState.error.isNotEmpty()) {
                     item(key = "error") {
