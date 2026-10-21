@@ -1,6 +1,6 @@
 @file:Suppress("UnstableApiUsage")
 
-rootProject.name = "Mishka"
+rootProject.name = "MishkaX"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 

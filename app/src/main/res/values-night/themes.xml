@@ -1,6 +1,6 @@
 <resources>
 
-    <style name="Theme.Mishka" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.MishkaX" parent="android:Theme.Material.NoActionBar">
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:colorAccent">#1A3825</item>
@@ -9,10 +9,10 @@
         <item name="android:statusBarColor">#101014</item>
     </style>
 
-    <style name="Theme.Mishka.Starting" parent="Theme.SplashScreen">
+    <style name="Theme.MishkaX.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#101014</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-        <item name="postSplashScreenTheme">@style/Theme.Mishka</item>
+        <item name="postSplashScreenTheme">@style/Theme.MishkaX</item>
     </style>
 
 </resources>

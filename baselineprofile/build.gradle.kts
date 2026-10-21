@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.androidTest)
     alias(libs.plugins.baselineProfile)
-    id("mishka.build-logic")
+    id("mishkax.build-logic")
 }
 
 dependencies {
@@ -20,7 +20,7 @@ android {
     defaultConfig {
         minSdk = ProjectConfig.Android.MIN_SDK
         targetSdk = ProjectConfig.Android.TARGET_SDK
-        buildConfigField("String", "TARGET_APP_ID", "\"${ProjectConfig.PACKAGE_NAME}\"")
+        buildConfigField("String", "TARGET_APP_ID", "\"${ProjectConfig.APPLICATION_ID}\"")
     }
     namespace = "${ProjectConfig.PACKAGE_NAME}.baselineprofile"
     targetProjectPath = ":app"

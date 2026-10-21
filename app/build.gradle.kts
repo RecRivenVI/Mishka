@@ -11,7 +11,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room3)
-    id("mishka.build-logic")
+    id("mishkax.build-logic")
 }
 
 dependencies {
@@ -39,7 +39,6 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 val supportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
-val gitVersionCode = getGitVersionCode()
 
 val properties = Properties()
 runCatching { project.rootProject.file("local.properties").inputStream().use { properties.load(it) } }
@@ -90,11 +89,11 @@ android {
     }
     defaultConfig {
         buildConfigField("String", "MIHOMO_VERSION", "\"${providers.gradleProperty("mihomo.version").orElse("dev").get()}\"")
-        applicationId = ProjectConfig.PACKAGE_NAME
+        applicationId = ProjectConfig.APPLICATION_ID
         minSdk = ProjectConfig.Android.MIN_SDK
         targetSdk = ProjectConfig.Android.TARGET_SDK
         versionName = ProjectConfig.VERSION_NAME
-        versionCode = gitVersionCode
+        versionCode = ProjectConfig.VERSION_CODE
     }
     dependenciesInfo {
         includeInApk = false
@@ -215,7 +214,7 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.con
 }
 
 val mihomoSubmoduleDir = rootProject.layout.projectDirectory.dir("mihomo")
-val mishkaCoreSourceDir = rootProject.layout.projectDirectory.dir("app/src/main/native/mishka_core")
+val mishkaxCoreSourceDir = rootProject.layout.projectDirectory.dir("app/src/main/native/mishkax_core")
 val mihomoBuildTags = listOf("cmfa", "mishka", "with_gvisor")
 val mihomoVersion = providers.gradleProperty("mihomo.version").orElse("dev").get()
 val mihomoVersionPath = "github.com/metacubex/mihomo/constant.Version"
@@ -227,7 +226,7 @@ val buildMihomoTasks = supportedAbis.map { abi ->
     tasks.register<GoBuildTask>("buildMihomo_$suffix") {
         group = "mihomo"
         description = "Build unified mihomo + JNI c-shared library (libmihomo.so) for $abi"
-        goSourceDir.set(mishkaCoreSourceDir)
+        goSourceDir.set(mishkaxCoreSourceDir)
         // 追踪 replace 指向的 submodule 源码；反向过滤以覆盖 go:embed 内嵌资源
         replacedModuleSources.from(
             mihomoSubmoduleDir.asFileTree.matching {
@@ -272,6 +271,6 @@ androidComponents {
 
 base {
     archivesName.set(
-        "${ProjectConfig.APP_NAME}-v${ProjectConfig.VERSION_NAME}($gitVersionCode)",
+        "${ProjectConfig.APP_NAME}-v${ProjectConfig.VERSION_NAME}(${ProjectConfig.VERSION_CODE})",
     )
 }
