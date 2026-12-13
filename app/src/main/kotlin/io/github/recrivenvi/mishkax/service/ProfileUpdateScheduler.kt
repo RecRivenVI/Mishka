@@ -53,7 +53,7 @@ class ProfileUpdateScheduler(
     }
 
     private fun reconcile(entities: List<ImportedEntity>) {
-        val eligible = entities.filter { it.type != ProfileType.File && it.interval >= MIN_INTERVAL_MS }
+        val eligible = entities.filter { it.canSchedule() }
         val keep = eligible.mapTo(mutableSetOf()) { it.uuid }
         // 撤销：本进程布置过但已失效的（删除订阅），以及 DB 里仍在但不该有闹钟的（间隔改 0）
         ((armed + entities.map { it.uuid }) - keep).forEach { cancelNext(context, it) }
@@ -67,6 +67,9 @@ class ProfileUpdateScheduler(
 
         const val MIN_INTERVAL_MS = 15 * 60 * 1000L // 15 分钟
 
+        private fun ImportedEntity.canSchedule() =
+            type.isSupported && type != ProfileType.File && interval >= MIN_INTERVAL_MS
+
         /**
          * 为指定配置调度下次更新。间隔小于 [MIN_INTERVAL_MS] 或 config.yaml 尚未落盘时只撤销不布置。
          */
@@ -75,7 +78,7 @@ class ProfileUpdateScheduler(
             val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
 
             alarmManager.cancel(intent)
-            if (imported.interval < MIN_INTERVAL_MS) return
+            if (!imported.canSchedule()) return
 
             val current = Clock.System.now().toEpochMilliseconds()
             val configFile = File(ProfileFileOps.getImportedDir(context, imported.uuid), "config.yaml")

@@ -155,6 +155,7 @@ class ProfileWorker : Service() {
         val database = getAppDatabase(this)
         val importedDao = database.importedDao()
         val imported = importedDao.queryByUUID(uuid) ?: return
+        if (!imported.type.isSupported) return
 
         val notificationManager = getSystemService(NotificationManager::class.java)
         val statusId = NotificationHelper.profileProgressId(uuid)

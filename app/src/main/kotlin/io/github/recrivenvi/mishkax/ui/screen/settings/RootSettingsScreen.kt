@@ -21,9 +21,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.StorageKeys
+import io.github.recrivenvi.mishkax.platform.TunMode
 import io.github.recrivenvi.mishkax.service.RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
@@ -98,11 +100,8 @@ fun RootSettingsScreen(
     }
     var showTetherDialog by remember { mutableStateOf(false) }
 
-    // 读一次 submode：TPROXY 下隐藏 tether mode 下拉，显示说明文案
-    // （用户改 TUN_MODE 必须先停代理，不需要热更新）
-    val isTproxy = storage.getString(StorageKeys.TUN_MODE, "vpn") == "root_tproxy"
-
-    // xt_TPROXY 内核能力探测结果，仅在 TPROXY submode 或 PROXY 热点模式下显示告警
+    val tunMode by storage.tunModeChanges.collectAsStateWithLifecycle(storage.getTunMode())
+    val isTproxy = tunMode == TunMode.RootTproxy
     val tproxyCapable = storage.getString(StorageKeys.ROOT_TPROXY_KERNEL_CAPABLE, "")
     val showTproxyWarning = tproxyCapable == "false" && (isTproxy || tetherMode == "proxy")
 
@@ -136,34 +135,38 @@ fun RootSettingsScreen(
                 ),
             ) {
                 item { RestartRequiredHint() }
-                item { SmallTitle(text = stringResource(R.string.root_section_device)) }
+                item {
+                    SmallTitle(text = stringResource(if (isTproxy) R.string.settings_network else R.string.root_section_device))
+                }
                 groupedCardItems(
                     keyPrefix = "root_device",
                     outerBottomPadding = 12.dp,
-                    items = listOf(
-                        CardItem("tunDevice") {
-                            ArrowPreference(
-                                title = stringResource(R.string.settings_tun_device),
-                                summary = tunDevice,
-                                onClick = {
-                                    tunDeviceTextState.edit { replace(0, length, tunDevice) }
-                                    showTunDeviceDialog = true
-                                },
-                                enabled = !isProxyRunning,
-                            )
-                        },
-                        CardItem("jumboMtu") {
-                            SwitchPreference(
-                                title = stringResource(R.string.root_tun_jumbo_mtu_title),
-                                summary = stringResource(R.string.root_tun_jumbo_mtu_summary),
-                                checked = jumboMtu,
-                                onCheckedChange = {
-                                    jumboMtu = it
-                                    storage.putString(StorageKeys.ROOT_TUN_JUMBO_MTU, it.toString())
-                                },
-                            )
-                        },
-                        CardItem("allowIpv6") {
+                    items = buildList {
+                        if (!isTproxy) {
+                            add(CardItem("tunDevice") {
+                                ArrowPreference(
+                                    title = stringResource(R.string.settings_tun_device),
+                                    summary = tunDevice,
+                                    onClick = {
+                                        tunDeviceTextState.edit { replace(0, length, tunDevice) }
+                                        showTunDeviceDialog = true
+                                    },
+                                    enabled = !isProxyRunning,
+                                )
+                            })
+                            add(CardItem("jumboMtu") {
+                                SwitchPreference(
+                                    title = stringResource(R.string.root_tun_jumbo_mtu_title),
+                                    summary = stringResource(R.string.root_tun_jumbo_mtu_summary),
+                                    checked = jumboMtu,
+                                    onCheckedChange = {
+                                        jumboMtu = it
+                                        storage.putString(StorageKeys.ROOT_TUN_JUMBO_MTU, it.toString())
+                                    },
+                                )
+                            })
+                        }
+                        add(CardItem("allowIpv6") {
                             SwitchPreference(
                                 title = stringResource(R.string.vpn_allow_ipv6),
                                 summary = stringResource(R.string.vpn_allow_ipv6_summary),
@@ -173,8 +176,8 @@ fun RootSettingsScreen(
                                     storage.putString(StorageKeys.VPN_ALLOW_IPV6, it.toString())
                                 },
                             )
-                        },
-                    ),
+                        })
+                    },
                 )
                 item { SmallTitle(text = stringResource(R.string.root_section_tether)) }
                 if (showTproxyWarning) {

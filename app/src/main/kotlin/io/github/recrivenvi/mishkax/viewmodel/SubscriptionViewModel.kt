@@ -171,7 +171,8 @@ class SubscriptionViewModel(
     }
 
     fun setActive(id: String): Boolean {
-        if (_uiState.value.subscriptions.find { it.id == id }?.isActive == true) return false
+        val sub = _uiState.value.subscriptions.find { it.id == id } ?: return false
+        if (!sub.type.isSupported || sub.isActive) return false
         repository.setActive(id)
         return true
     }
@@ -186,7 +187,7 @@ class SubscriptionViewModel(
      * mixed-port）会跟着一起失败。
      */
     fun updateAllSubscriptions() {
-        val targets = _uiState.value.subscriptions.filter { it.url.isNotBlank() }
+        val targets = _uiState.value.subscriptions.filter { it.canUpdate }
         if (targets.isEmpty()) return
         if (isBusy()) return
 
@@ -315,6 +316,7 @@ class SubscriptionViewModel(
      * 直接展示既不合语言也读不懂；其余异常仍走 [describe] 兜住无参异常的 null message。
      */
     private fun localizedMessage(e: Throwable): String = when (e) {
+        is ImportError.UnsupportedType -> context.getString(R.string.subscription_type_unsupported)
         is ImportError.EmptyBody -> context.getString(R.string.error_import_empty_body)
         is ImportError.InvalidScheme -> context.getString(R.string.error_import_invalid_scheme, e.source)
         is ImportError.InvalidName -> context.getString(R.string.error_import_invalid_name)

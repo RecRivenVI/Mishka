@@ -82,7 +82,7 @@ fun SubscriptionEditScreen(
     val ageSecretKey = ageSecretKeyState.text.toString()
     val intervalMinutes = intervalState.text.toString()
 
-    if (subscription == null) {
+    if (subscription == null || !subscription.type.isSupported) {
         onBack()
         return
     }

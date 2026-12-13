@@ -198,6 +198,7 @@
     <string name="subscription_add">Добавить</string>
     <string name="subscription_no_config">Нет конфигураций</string>
     <string name="subscription_tap_add">Нажмите +, чтобы добавить конфигурацию</string>
+    <string name="subscription_type_unsupported">Эта версия не поддерживает данный тип подписки</string>
     <string name="subscription_in_use">Используется</string>
     <string name="subscription_config">Конфигурация</string>
     <string name="subscription_used_traffic">Использовано %1$s / %2$s</string>
@@ -354,7 +355,7 @@
     <string name="settings_theme_blur_style_gaussian_summary">Равномерное матовое размытие по всей верхней панели</string>
     <string name="settings_theme_blur_style_progressive_summary">Градиентное размытие с усилением к верхнему краю</string>
     <string name="settings_theme_density_scale">Масштаб интерфейса</string>
-    <string name="settings_theme_density_scale_summary">Настройка общего масштаба отображения (80% – 110%)</string>
+    <string name="settings_theme_density_scale_summary" formatted="false">Настройка общего масштаба отображения (80% – 110%)</string>
     <string name="settings_theme_floating_bottom_bar_style">Стиль плавающей нижней панели</string>
     <string name="settings_theme_floating_bottom_bar_style_glass">Стекло</string>
     <string name="settings_theme_floating_bottom_bar_style_ios_like">В стиле iOS (Жидкое стекло)</string>
@@ -408,7 +409,7 @@
 
     <!-- ROOT Mode -->
     <string name="root_settings_title">Настройки ROOT</string>
-    <string name="root_settings_summary">Имя TUN-устройства, трафик клиентов точки доступа</string>
+    <string name="root_settings_summary">IPv6 и трафик точки доступа</string>
     <string name="root_section_device">Устройство TUN</string>
     <string name="root_section_tether">Точка доступа</string>
     <string name="root_tether_mode_title">Трафик клиентов точки доступа</string>

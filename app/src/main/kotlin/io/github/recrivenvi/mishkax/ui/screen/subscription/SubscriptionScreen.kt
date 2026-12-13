@@ -119,7 +119,7 @@ private fun SubscriptionScreenContent(
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {},
                     actions = {
-                        if (uiState.subscriptions.any { it.url.isNotBlank() }) {
+                        if (uiState.subscriptions.any { it.canUpdate }) {
                             TopBarIconButton(
                                 onClick = onUpdateAll,
                                 enabled = !uiState.isLoading,
@@ -255,7 +255,7 @@ private fun SubscriptionItem(
     Card(
         modifier = modifier,
         insideMargin = PaddingValues(16.dp),
-        onClick = onSelect,
+        onClick = if (subscription.type.isSupported) onSelect else null,
         pressFeedbackType = PressFeedbackType.Sink,
     ) {
         Row(
@@ -291,7 +291,13 @@ private fun SubscriptionItem(
                     .weight(1f)
                     .padding(end = 12.dp),
             ) {
-                if (subscription.total > 0) {
+                if (!subscription.type.isSupported) {
+                    Text(
+                        text = stringResource(R.string.subscription_type_unsupported),
+                        fontSize = 12.sp,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                } else if (subscription.total > 0) {
                     val used = subscription.upload + subscription.download
                     Text(
                         text = stringResource(
@@ -322,36 +328,37 @@ private fun SubscriptionItem(
                 }
             }
 
-
-            IconButton(
-                onClick = onEdit,
-                minHeight = 35.dp,
-                minWidth = 35.dp,
-                backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    imageVector = AppIcons.MoreCircle,
-                    contentDescription = stringResource(R.string.common_edit),
-                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
+            if (subscription.type.isSupported) {
+                IconButton(
+                    onClick = onEdit,
+                    minHeight = 35.dp,
+                    minWidth = 35.dp,
+                    backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        imageVector = AppIcons.MoreCircle,
+                        contentDescription = stringResource(R.string.common_edit),
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = onRefresh,
+                    enabled = !isLoading && subscription.canUpdate,
+                    minHeight = 35.dp,
+                    minWidth = 35.dp,
+                    backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        imageVector = AppIcons.Refresh,
+                        contentDescription = stringResource(R.string.common_update),
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
             }
-            Spacer(Modifier.width(8.dp))
-            IconButton(
-                onClick = onRefresh,
-                enabled = !isLoading && subscription.url.isNotBlank(),
-                minHeight = 35.dp,
-                minWidth = 35.dp,
-                backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    imageVector = AppIcons.Refresh,
-                    contentDescription = stringResource(R.string.common_update),
-                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
             IconButton(
                 onClick = { showDeleteDialog = true },
                 minHeight = 35.dp,

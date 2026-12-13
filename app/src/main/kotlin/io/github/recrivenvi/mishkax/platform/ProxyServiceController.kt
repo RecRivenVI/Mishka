@@ -270,13 +270,7 @@ class ProxyServiceController(private val context: Context) {
      * attach 失败时 Service 端不会回退到全新启动（与 [start] 语义不同）。用户未主动请求启动，
      * 仅是打开了 app，因此进程若已不存在必须保持停止，而非自动跑起来。
      */
-    fun reattachRoot() {
-        val mode = getTunMode()
-        if (mode != TunMode.RootTun && mode != TunMode.RootTproxy) return
-        val id = storage.getString(StorageKeys.ACTIVE_PROFILE_UUID, "").ifEmpty { null } ?: run {
-            storage.putString(StorageKeys.SERVICE_WAS_RUNNING, "false")
-            return
-        }
+    private fun reattachRoot(mode: TunMode, id: String) {
         val intent = buildServiceIntent(mode, Op.Start).apply {
             putExtra(EXTRA_SUBSCRIPTION_ID, id)
             putExtra(MishkaXRootService.EXTRA_ATTACH_ONLY, true)
@@ -310,8 +304,9 @@ class ProxyServiceController(private val context: Context) {
                 errorNotified = true,
             )
         )
-        if (wasRunning) {
+        if (wasRunning || rootProcessLikelyAlive()) {
             context.startService(buildServiceIntent(mode, Op.Stop))
+            return null
         }
         // 防止 Boot/升级路径在订阅缺失下被 BootReceiver 反复触发
         storage.putString(StorageKeys.SERVICE_WAS_RUNNING, "false")
@@ -400,13 +395,7 @@ class ProxyServiceController(private val context: Context) {
         return storage.getString(StorageKeys.HAS_ROOT, "false") == "true"
     }
 
-    fun getTunMode(): TunMode {
-        return when (storage.getString(StorageKeys.TUN_MODE, "vpn")) {
-            "root_tun" -> TunMode.RootTun
-            "root_tproxy" -> TunMode.RootTproxy
-            else -> TunMode.Vpn
-        }
-    }
+    fun getTunMode(): TunMode = storage.getTunMode()
 
     fun verifyAndSyncState() {
         // 「打开应用时自动连接」是每次冷启动一次的意图：controller 由 Koin 以 single 提供，
@@ -445,7 +434,13 @@ class ProxyServiceController(private val context: Context) {
                 // 同一 boot session 内且有持久化 PID：可能仍存活，交给 Service 做三重存活校验重连。
                 // 自动连接开启时改走 start()——它同样先尝试 attach 复用存活进程，区别只在 attach
                 // 不成时允许全新启动，而用户已表达「打开应用就要连上」的意图
-                if (autoConnect) launchAutoConnect() else reattachRoot()
+                // 切换版本时，订阅列表可能已清空无法使用的选中项，旧 ROOT 进程仍需停机。
+                val id = startableSubscriptionId()
+                when {
+                    id == null -> stop()
+                    autoConnect -> start(id)
+                    else -> reattachRoot(currentMode, id)
+                }
                 return
             }
             // 设备已重启 / 无 PID 可重连：清掉过期状态，保持停止

@@ -222,7 +222,7 @@ class MishkaXTunService : VpnService() {
                 if (hadRootPid || (hasRoot && !rootCleanupDone)) {
                     ProxyServiceBridge.updateStartupProgress(StartupProgress(StartupStep.CleaningUp))
                     val residualTun = storage.getString(StorageKeys.ROOT_TUN_DEVICE, RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE)
-                    RootHelper.cleanupOrphanedMihomo(tunDevice = residualTun)
+                    RootHelper.cleanupOrphanedMihomo(this@MishkaXTunService, residualTun)
                     RootTetherHijacker.teardown()
                     RootTproxyApplier.teardown()
                     check(RootDnsApplier.teardown()) { "Failed to remove ROOT DNS routing" }

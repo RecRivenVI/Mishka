@@ -23,8 +23,9 @@ data class Subscription(
     val isActive: Boolean = false,
     val imported: Boolean = false,
     val pending: Boolean = false,
-)
-
+) {
+    val canUpdate: Boolean get() = type.isSupported && url.isNotBlank()
+}
 
 /** 覆写选择页按用户排序；被选中的条目按该顺序执行。 */
 val Subscription.orderedOverrideIds: List<String>

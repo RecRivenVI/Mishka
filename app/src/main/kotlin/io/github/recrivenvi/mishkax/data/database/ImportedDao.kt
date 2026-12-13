@@ -27,9 +27,6 @@ interface ImportedDao {
     @Query("DELETE FROM imported WHERE uuid = :uuid")
     suspend fun remove(uuid: String)
 
-    @Query("SELECT COUNT(*) FROM imported")
-    suspend fun count(): Int
-
     @Query("SELECT * FROM imported ORDER BY createdAt")
     suspend fun queryAll(): List<ImportedEntity>
 

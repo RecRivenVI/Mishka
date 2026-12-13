@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -26,6 +29,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.password
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -294,7 +300,7 @@ private fun WebDavDialog(
 ) {
     val urlState = rememberTextFieldState(initialText = storage.getString(StorageKeys.WEBDAV_URL, ""))
     val usernameState = rememberTextFieldState(initialText = storage.getString(StorageKeys.WEBDAV_USERNAME, ""))
-    val passwordState = rememberTextFieldState(initialText = storage.getString(StorageKeys.WEBDAV_PASSWORD, ""))
+    val passwordState = remember { TextFieldState(storage.getString(StorageKeys.WEBDAV_PASSWORD, "")) }
 
     LaunchedEffect(urlState, usernameState, passwordState) {
         snapshotFlow {
@@ -304,9 +310,13 @@ private fun WebDavDialog(
                 passwordState.text.toString(),
             )
         }.drop(1).collect { (url, username, password) ->
-            storage.putString(StorageKeys.WEBDAV_URL, url)
-            storage.putString(StorageKeys.WEBDAV_USERNAME, username)
-            storage.putString(StorageKeys.WEBDAV_PASSWORD, password)
+            storage.putStrings(
+                mapOf(
+                    StorageKeys.WEBDAV_URL to url,
+                    StorageKeys.WEBDAV_USERNAME to username,
+                    StorageKeys.WEBDAV_PASSWORD to password,
+                )
+            )
         }
     }
 
@@ -345,7 +355,12 @@ private fun WebDavDialog(
                 GlassTextField(
                     state = passwordState,
                     lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    outputTransformation = OutputTransformation {
+                        for (i in 0 until length) replace(i, i + 1, "•")
+                    },
                     modifier = Modifier
+                        .semantics { password() }
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                         .padding(bottom = 12.dp),

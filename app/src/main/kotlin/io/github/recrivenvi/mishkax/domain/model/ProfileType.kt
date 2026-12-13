@@ -2,15 +2,15 @@ package io.github.recrivenvi.mishkax.domain.model
 
 import kotlinx.serialization.Serializable
 
-/**
- * 订阅类型枚举。Room 中通过 ProfileTypeConverter 转为 TEXT 列存储。
- */
+/** 版本间会共用数据库和备份。保留原始类型名，避免更新订阅时套用错误的下载方式。 */
 @Serializable
-enum class ProfileType {
-    File, Url, External;
+@JvmInline
+value class ProfileType(val name: String) {
+    val isSupported: Boolean get() = this == File || this == Url || this == External
 
     companion object {
-        fun fromStringOrDefault(value: String?, default: ProfileType = Url): ProfileType =
-            runCatching { value?.let { valueOf(it) } }.getOrNull() ?: default
+        val File = ProfileType("File")
+        val Url = ProfileType("Url")
+        val External = ProfileType("External")
     }
 }

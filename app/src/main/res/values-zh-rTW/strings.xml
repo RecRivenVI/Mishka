@@ -216,6 +216,7 @@
     <string name="subscription_add">新增</string>
     <string name="subscription_no_config">尚無設定檔</string>
     <string name="subscription_tap_add">點選右上角 + 新增設定檔</string>
+    <string name="subscription_type_unsupported">目前版本不支援此訂閱類型</string>
     <string name="subscription_in_use">使用中</string>
     <string name="subscription_config">設定檔</string>
     <string name="subscription_used_traffic">已用 %1$s / %2$s</string>
@@ -372,7 +373,7 @@
     <string name="settings_theme_blur_style_gaussian_summary">頂欄整體均勻模糊</string>
     <string name="settings_theme_blur_style_progressive_summary">頂部漸強模糊</string>
     <string name="settings_theme_density_scale">介面縮放</string>
-    <string name="settings_theme_density_scale_summary">全域顯示比例（80% - 110%）</string>
+    <string name="settings_theme_density_scale_summary" formatted="false">全域顯示比例（80% - 110%）</string>
     <string name="settings_theme_floating_bottom_bar_style">懸浮底部列樣式</string>
     <string name="settings_theme_floating_bottom_bar_style_glass">玻璃</string>
     <string name="settings_theme_floating_bottom_bar_style_ios_like">iOS 風格（液態玻璃）</string>
@@ -426,7 +427,7 @@
 
     <!-- ROOT Mode -->
     <string name="root_settings_title">ROOT 設定</string>
-    <string name="root_settings_summary">TUN 裝置名稱、熱點用戶端流量</string>
+    <string name="root_settings_summary">IPv6、熱點用戶端流量</string>
     <string name="root_section_device">TUN 裝置</string>
     <string name="root_section_tether">熱點</string>
     <string name="root_tether_mode_title">熱點用戶端流量</string>

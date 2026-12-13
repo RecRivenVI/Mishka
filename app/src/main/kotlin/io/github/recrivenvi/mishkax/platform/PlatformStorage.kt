@@ -3,6 +3,9 @@ package io.github.recrivenvi.mishkax.platform
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 object StorageKeys {
     // 服务状态
@@ -123,11 +126,31 @@ class PlatformStorage(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("mishkax_prefs", Context.MODE_PRIVATE)
 
+    fun getTunMode(): TunMode = when (getString(StorageKeys.TUN_MODE, "vpn")) {
+        "root_tun" -> TunMode.RootTun
+        "root_tproxy" -> TunMode.RootTproxy
+        else -> TunMode.Vpn
+    }
+
+    // 平板分栏切换隧道时，右侧设置页不会重新进入组合。
+    val tunModeChanges: Flow<TunMode> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == StorageKeys.TUN_MODE || key == null) trySend(getTunMode())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(getTunMode())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     fun getString(key: String, default: String): String =
         prefs.getString(key, default) ?: default
 
     fun putString(key: String, value: String) {
         prefs.edit { putString(key, value) }
+    }
+
+    internal fun putStrings(values: Map<String, String>) {
+        prefs.edit { values.forEach { (key, value) -> putString(key, value) } }
     }
 
     fun getStringSet(key: String, default: Set<String>): Set<String> =

@@ -1,5 +1,6 @@
 package io.github.recrivenvi.mishkax.service
 
+import android.content.Context
 import android.util.Log
 import java.util.concurrent.TimeUnit
 
@@ -124,19 +125,22 @@ object RootHelper {
         }
     }
 
-    /**
-     * 以 root 权限读取 `/proc/$pid/cmdline`。非 root 进程无权读 root 进程的 cmdline。
-     * 超时/异常返回空串，仅做 IO，不做语义判断。
-     */
-    fun readRootCmdline(pid: Int): String {
+    // 覆盖安装会改变 APK 路径，运行目录则按 Android 用户和包名隔离。
+    // pgrep -f 把各个参数用空格连接；锚定 argv[0]，避免匹配执行清理的 shell 自身。
+    internal fun runnerPattern(runtimeDir: String): String =
+        "^/[^ ]*/libmihomo_runner[.]so -d " + runtimeDir.replace(".", "[.]") + "/"
+
+    private fun shellRunnerPattern(context: Context): String =
+        escapeShellSingleQuoted(runnerPattern(ProfileFileOps.getRuntimeDir(context, "").absolutePath))
+
+    fun isOwnedRunner(context: Context, pid: Int): Boolean {
+        if (pid <= 0) return false
         return try {
-            val process = ProcessBuilder("su", "-c", "cat /proc/$pid/cmdline 2>/dev/null")
-                .redirectErrorStream(true)
-                .start()
-            val (code, output) = awaitDrained(process, timeoutSeconds = 3)
-            if (code == -1) "" else output
+            val command = "pgrep -f ${shellRunnerPattern(context)} | grep -qx $pid"
+            val process = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
+            awaitDrained(process, timeoutSeconds = 3).code == 0
         } catch (_: Exception) {
-            ""
+            false
         }
     }
 
@@ -154,10 +158,12 @@ object RootHelper {
     /**
      * 单次 su 完成 SIGTERM → 轮询等待 → SIGKILL 升级 → TUN 兜底清理，避免启停路径反复 fork su。
      */
-    fun killAsRoot(pid: Int, tunDevice: String = RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE): Boolean {
+    fun killAsRoot(context: Context, pid: Int, tunDevice: String): Boolean {
         if (pid <= 0) return true
         val tunDelete = "ip link delete ${escapeShellSingleQuoted(tunDevice)} 2>/dev/null; true"
         val script = """
+            owned() { pgrep -f ${shellRunnerPattern(context)} | grep -qx $pid; }
+            owned || exit 2
             kill $pid 2>/dev/null || true
             i=0; while [ ${'$'}i -lt 6 ]; do
                 kill -0 $pid 2>/dev/null || { $tunDelete; exit 0; }
@@ -165,6 +171,7 @@ object RootHelper {
                 i=${'$'}((i+1))
             done
             kill -0 $pid 2>/dev/null || { $tunDelete; exit 0; }
+            owned || exit 2
             kill -9 $pid 2>/dev/null || true
             i=0; while [ ${'$'}i -lt 4 ]; do
                 kill -0 $pid 2>/dev/null || { $tunDelete; exit 0; }
@@ -184,7 +191,7 @@ object RootHelper {
                 Log.i(TAG, "Process $pid terminated")
                 true
             } else {
-                Log.w(TAG, "Process $pid still alive after SIGKILL (code=$code, out=${output.take(200)})")
+                Log.w(TAG, "Could not confirm stop for $pid (code=$code, out=${output.take(200)})")
                 false
             }
         } catch (e: Exception) {
@@ -192,41 +199,6 @@ object RootHelper {
             false
         }
     }
-
-    fun killMihomoByName(tunDevice: String = RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE) {
-        try {
-            Log.w(TAG, "Falling back to pkill for libmihomo_runner.so")
-            runRootCommand("pkill -TERM -f libmihomo_runner.so")
-            Thread.sleep(1000)
-            runRootCommand("pkill -9 -f libmihomo_runner.so")
-            cleanupRootNetwork(tunDevice)
-        } catch (_: Exception) {
-        }
-    }
-
-    /**
-     * 清理 Root 模式 mihomo 被 SIGKILL 后残留的 TUN 设备和路由表。
-     * SIGKILL 不给进程清理机会，需要手动清理。
-     */
-    private fun cleanupRootNetwork(tunDevice: String) {
-        try {
-            Log.i(TAG, "Cleaning up root network state")
-            runRootCommand("ip link delete ${escapeShellSingleQuoted(tunDevice)} 2>/dev/null; true")
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun runRootCommand(command: String): Boolean {
-        return try {
-            val process = ProcessBuilder("su", "-c", command)
-                .redirectErrorStream(true)
-                .start()
-            awaitDrained(process, timeoutSeconds = 3).code == 0
-        } catch (_: Exception) {
-            false
-        }
-    }
-
 
     /**
      * 清理残留的 mihomo 进程（孤儿进程，非当前 App 子进程），可选带 TUN 清理。
@@ -239,31 +211,32 @@ object RootHelper {
      * @param tunDevice 即将启动的 mihomo 配置的 TUN 设备名，清理孤儿后兜底删除该接口；null 则不清 TUN
      * exit code: 0=无残留（或已清理）；1=SIGKILL 后仍存活；其他=shell 或 su 错误。
      */
-    fun cleanupOrphanedMihomo(tunDevice: String? = null) {
+    fun cleanupOrphanedMihomo(context: Context, tunDevice: String? = null) {
+        val pattern = shellRunnerPattern(context)
         val tunCleanupLine = tunDevice?.let {
             "ip link delete ${escapeShellSingleQuoted(it)} 2>/dev/null; true"
         } ?: "true"
 
         val script = """
-            pgrep -f libmihomo_runner.so >/dev/null 2>&1 && {
-                pkill -TERM -f libmihomo_runner.so 2>/dev/null
+            pgrep -f $pattern >/dev/null 2>&1 && {
+                pkill -TERM -f $pattern 2>/dev/null
                 i=0; while [ ${'$'}i -lt 6 ]; do
                     sleep 0.5
-                    pgrep -f libmihomo_runner.so >/dev/null 2>&1 || break
+                    pgrep -f $pattern >/dev/null 2>&1 || break
                     i=${'$'}((i+1))
                 done
-                pgrep -f libmihomo_runner.so >/dev/null 2>&1 && {
-                    pkill -KILL -f libmihomo_runner.so 2>/dev/null
+                pgrep -f $pattern >/dev/null 2>&1 && {
+                    pkill -KILL -f $pattern 2>/dev/null
                     i=0; while [ ${'$'}i -lt 4 ]; do
                         sleep 0.5
-                        pgrep -f libmihomo_runner.so >/dev/null 2>&1 || break
+                        pgrep -f $pattern >/dev/null 2>&1 || break
                         i=${'$'}((i+1))
                     done
                 }
             }
             # 进程清理后（或本就不存在孤儿），兜底清 TUN 避免下次启动 EEXIST
             $tunCleanupLine
-            pgrep -f libmihomo_runner.so >/dev/null 2>&1 && exit 1
+            pgrep -f $pattern >/dev/null 2>&1 && exit 1
             exit 0
         """.trimIndent()
 

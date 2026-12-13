@@ -198,9 +198,9 @@ class BackupManager(
                 if (k !in EXCLUDED_PREF_KEYS) storage.putStringSet(k, v.toSet())
             }
 
-            // active 指向已不存在的订阅时清空，避免启动校验单点报「配置缺失」死循环
+            // 缺失或不可用的订阅不能触发下次自动启动。
             val activeUuid = storage.getString(StorageKeys.ACTIVE_PROFILE_UUID, "")
-            if (activeUuid.isNotEmpty() && importedDao.queryByUUID(activeUuid) == null) {
+            if (activeUuid.isNotEmpty() && importedDao.queryByUUID(activeUuid)?.type?.isSupported != true) {
                 storage.putString(StorageKeys.ACTIVE_PROFILE_UUID, "")
                 storage.putString(StorageKeys.ACTIVE_PROFILE_NAME, "")
             }
@@ -222,24 +222,17 @@ class BackupManager(
         interval, upload, download, total, expire, createdAt,
     )
 
-    private fun BackupProfile.profileType(): ProfileType? =
-        runCatching { ProfileType.valueOf(type) }.getOrNull()
+    private fun BackupProfile.toImportedEntity() = ImportedEntity(
+        uuid, name, ProfileType(type), source, userAgent, ageSecretKey,
+        overrideIds.encodeOverrideIds(), overrideSortPreference.encodeOverrideIds(),
+        interval, upload, download, total, expire, createdAt,
+    )
 
-    private fun BackupProfile.toImportedEntity(): ImportedEntity? = profileType()?.let {
-        ImportedEntity(
-            uuid, name, it, source, userAgent, ageSecretKey,
-            overrideIds.encodeOverrideIds(), overrideSortPreference.encodeOverrideIds(),
-            interval, upload, download, total, expire, createdAt,
-        )
-    }
-
-    private fun BackupProfile.toPendingEntity(): PendingEntity? = profileType()?.let {
-        PendingEntity(
-            uuid, name, it, source, userAgent, ageSecretKey,
-            overrideIds.encodeOverrideIds(), overrideSortPreference.encodeOverrideIds(),
-            interval, upload, download, total, expire, createdAt,
-        )
-    }
+    private fun BackupProfile.toPendingEntity() = PendingEntity(
+        uuid, name, ProfileType(type), source, userAgent, ageSecretKey,
+        overrideIds.encodeOverrideIds(), overrideSortPreference.encodeOverrideIds(),
+        interval, upload, download, total, expire, createdAt,
+    )
 
     private fun ZipOutputStream.putEntry(name: String, data: ByteArray) {
         putNextEntry(ZipEntry(name))
@@ -257,15 +250,15 @@ class BackupManager(
     /**
      * 三表清空重放。**必须整体一个事务**：逐条 insert 各自一个隐式事务，中途抛（备份里
      * 重复 uuid 会撞上 ImportedDao 的 ABORT）就留下半张表，而此时文件已经换完了。
-     * 未知 ProfileType（未来版本新增）跳过该条而非让整次恢复失败。
+     * 其他版本的订阅和草稿也原样还原，只允许激活当前版本支持的类型。
      */
     private suspend fun replaceDatabase(snapshot: BackupSnapshot) {
         database.withWriteTransaction {
             importedDao.clearAll()
             pendingDao.clearAll()
             selectionDao.clearAll()
-            snapshot.imported.forEach { p -> p.toImportedEntity()?.let { importedDao.insert(it) } }
-            snapshot.pending.forEach { p -> p.toPendingEntity()?.let { pendingDao.insert(it) } }
+            snapshot.imported.forEach { importedDao.insert(it.toImportedEntity()) }
+            snapshot.pending.forEach { pendingDao.insert(it.toPendingEntity()) }
             snapshot.selections.forEach {
                 selectionDao.insert(SelectionEntity(it.uuid, it.proxy, it.selected))
             }

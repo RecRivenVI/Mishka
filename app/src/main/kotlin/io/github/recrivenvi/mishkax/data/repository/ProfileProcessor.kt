@@ -79,6 +79,7 @@ class ProfileProcessor(
                 if (isUpdate) {
                     val imported = repo.queryImported(uuid)
                         ?: throw IllegalArgumentException("Profile $uuid not found")
+                    if (!imported.type.isSupported) throw ImportError.UnsupportedType()
                     val snap = PendingSnapshot(
                         imported.uuid, imported.name, imported.type, imported.source,
                         imported.userAgent, imported.ageSecretKey, imported.interval,

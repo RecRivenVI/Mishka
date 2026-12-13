@@ -92,7 +92,7 @@ MishkaXApplication.startKoin ─ Koin（dataModule + androidPlatformModule + and
 
 三表：`imported`（已导入的稳定订阅）/ `pending`（编辑中草稿，提交后移入 imported）/ `selections`（代理组选择记录，per 订阅）。
 
-- **ProfileType enum**（`File`/`Url`/`External`）经 `ProfileTypeConverter` 映射为 TEXT 列；订阅 UUID 完整 36 字符（UUID v4，不做冲突检测）。
+- **ProfileType** 以原始名称存入 TEXT 列，跨版本保留未知类型，禁止激活或更新不支持的订阅；订阅 UUID 完整 36 字符（UUID v4，不做冲突检测）。
 - **updatedAt 动态计算**：`ImportedEntity` 无此字段，`resolveProfile` 读 pending→imported 目录 mtime，fallback `createdAt`；commit/update 自然更新 mtime，无需主动写 DB。
 - **Schema 版本**：v1→v2 `MIGRATION_1_2` 加 `userAgent`；v2→v3 `MIGRATION_2_3` 加 `ageSecretKey`（均 `TEXT NOT NULL DEFAULT ''`）。新增列时 schema 须由 KSP 导出到 [app/schemas](app/schemas/)（跑一次 `:app:assembleDebug` 落盘），且 **MIGRATION 必须在 `AppDatabaseBuilder` 的 `addMigrations(...)` 注册，遗漏不影响全新安装、升级用户首启即 crash**。
 

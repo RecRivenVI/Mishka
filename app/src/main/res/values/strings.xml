@@ -218,6 +218,7 @@
     <string name="subscription_add">Add</string>
     <string name="subscription_no_config">No configs</string>
     <string name="subscription_tap_add">Tap + to add a config</string>
+    <string name="subscription_type_unsupported">This version does not support this subscription type</string>
     <string name="subscription_in_use">Active</string>
     <string name="subscription_config">Config</string>
     <string name="subscription_used_traffic">Used %1$s / %2$s</string>
@@ -374,7 +375,7 @@
     <string name="settings_theme_blur_style_gaussian_summary">Uniform frosted blur across the top bar</string>
     <string name="settings_theme_blur_style_progressive_summary">Gradient blur, strongest at the top edge</string>
     <string name="settings_theme_density_scale">Interface Scale</string>
-    <string name="settings_theme_density_scale_summary">Global display scale (80% - 110%)</string>
+    <string name="settings_theme_density_scale_summary" formatted="false">Global display scale (80% - 110%)</string>
     <string name="settings_theme_floating_bottom_bar_style">Floating Bottom Bar Style</string>
     <string name="settings_theme_floating_bottom_bar_style_glass">Glass</string>
     <string name="settings_theme_floating_bottom_bar_style_ios_like">iOS-like (Liquid Glass)</string>
@@ -428,7 +429,7 @@
 
     <!-- ROOT Mode -->
     <string name="root_settings_title">ROOT Settings</string>
-    <string name="root_settings_summary">TUN device name, hotspot client traffic</string>
+    <string name="root_settings_summary">IPv6 and hotspot traffic</string>
     <string name="root_section_device">TUN Device</string>
     <string name="root_section_tether">Hotspot</string>
     <string name="root_tether_mode_title">Hotspot client traffic</string>

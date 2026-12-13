@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,11 +20,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.recrivenvi.mishkax.BuildConfig
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.BootStartManager
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.ProxyServiceBridge
 import io.github.recrivenvi.mishkax.platform.StorageKeys
+import io.github.recrivenvi.mishkax.platform.TunMode
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
 import io.github.recrivenvi.mishkax.ui.component.CardItem
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -89,15 +90,7 @@ fun SettingsScreen(
     var isHideTaskCardEnabled by remember {
         mutableStateOf(storage?.getString(StorageKeys.HIDE_TASK_CARD, "false") == "true")
     }
-    var tunModeIndex by remember {
-        mutableIntStateOf(
-            when (storage?.getString(StorageKeys.TUN_MODE, "vpn")) {
-                "root_tun" -> 1
-                "root_tproxy" -> 2
-                else -> 0
-            }
-        )
-    }
+    val tunMode = storage?.tunModeChanges?.collectAsStateWithLifecycle(storage.getTunMode())?.value ?: TunMode.Vpn
 
     val tunModeItems = listOf(
         stringResource(R.string.settings_tun_mode_vpn),
@@ -143,13 +136,13 @@ fun SettingsScreen(
                             GlassDropdownPreference(
                                 title = stringResource(R.string.settings_tun_mode),
                                 backdrop = LocalPageBackdrop.current,
-                                summary = when (tunModeIndex) {
-                                    1 -> stringResource(R.string.settings_tun_root_tun_summary)
-                                    2 -> stringResource(R.string.settings_tun_root_tproxy_summary)
-                                    else -> stringResource(R.string.settings_tun_vpn_summary)
+                                summary = when (tunMode) {
+                                    TunMode.RootTun -> stringResource(R.string.settings_tun_root_tun_summary)
+                                    TunMode.RootTproxy -> stringResource(R.string.settings_tun_root_tproxy_summary)
+                                    TunMode.Vpn -> stringResource(R.string.settings_tun_vpn_summary)
                                 },
                                 items = tunModeItems,
-                                selectedIndex = tunModeIndex,
+                                selectedIndex = tunMode.ordinal,
                                 onSelectedIndexChange = { index ->
                                     val mode = when (index) {
                                         1 -> "root_tun"
@@ -157,13 +150,12 @@ fun SettingsScreen(
                                         else -> "vpn"
                                     }
                                     storage?.putString(StorageKeys.TUN_MODE, mode)
-                                    tunModeIndex = index
                                 },
                                 enabled = !isProxyRunning,
                             )
                         })
                     }
-                    if (tunModeIndex == 0) {
+                    if (tunMode == TunMode.Vpn) {
                         add(CardItem("vpnSettings") {
                             ArrowPreference(
                                 title = stringResource(R.string.settings_vpn_settings),
@@ -173,7 +165,7 @@ fun SettingsScreen(
                             )
                         })
                     }
-                    if (tunModeIndex == 1 || tunModeIndex == 2) {
+                    if (tunMode != TunMode.Vpn) {
                         add(CardItem("rootSettings") {
                             ArrowPreference(
                                 title = stringResource(R.string.root_settings_title),
@@ -281,7 +273,7 @@ fun SettingsScreen(
                         })
                     }
                     add(CardItem("dynamicNotification") {
-                        val isVpnMode = tunModeIndex == 0
+                        val isVpnMode = tunMode == TunMode.Vpn
                         SwitchPreference(
                             title = stringResource(R.string.settings_dynamic_notification),
                             summary = stringResource(

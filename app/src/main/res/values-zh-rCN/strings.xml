@@ -216,6 +216,7 @@
     <string name="subscription_add">添加</string>
     <string name="subscription_no_config">暂无配置</string>
     <string name="subscription_tap_add">点击右上角 + 添加配置</string>
+    <string name="subscription_type_unsupported">当前版本不支持此订阅类型</string>
     <string name="subscription_in_use">使用中</string>
     <string name="subscription_config">配置</string>
     <string name="subscription_used_traffic">已用 %1$s / %2$s</string>
@@ -372,7 +373,7 @@
     <string name="settings_theme_blur_style_gaussian_summary">顶栏整体均匀模糊</string>
     <string name="settings_theme_blur_style_progressive_summary">顶部渐强模糊</string>
     <string name="settings_theme_density_scale">界面缩放</string>
-    <string name="settings_theme_density_scale_summary">全局显示比例（80% - 110%）</string>
+    <string name="settings_theme_density_scale_summary" formatted="false">全局显示比例（80% - 110%）</string>
     <string name="settings_theme_floating_bottom_bar_style">悬浮底栏样式</string>
     <string name="settings_theme_floating_bottom_bar_style_glass">玻璃</string>
     <string name="settings_theme_floating_bottom_bar_style_ios_like">iOS 风格（液态玻璃）</string>
@@ -426,7 +427,7 @@
 
     <!-- ROOT 模式 -->
     <string name="root_settings_title">ROOT 设置</string>
-    <string name="root_settings_summary">TUN 设备名、热点客户端流量</string>
+    <string name="root_settings_summary">IPv6、热点客户端流量</string>
     <string name="root_section_device">TUN 设备</string>
     <string name="root_section_tether">热点</string>
     <string name="root_tether_mode_title">热点客户端流量</string>

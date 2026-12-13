@@ -9,5 +9,5 @@ class ProfileTypeConverter {
     fun fromType(value: ProfileType): String = value.name
 
     @ColumnTypeConverter
-    fun toType(value: String): ProfileType = ProfileType.fromStringOrDefault(value)
+    fun toType(value: String): ProfileType = ProfileType(value)
 }

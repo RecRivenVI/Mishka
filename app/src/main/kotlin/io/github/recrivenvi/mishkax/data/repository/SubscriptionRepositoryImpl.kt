@@ -116,7 +116,11 @@ class SubscriptionRepositoryImpl(
                 .toPersistentList()
             // 目录 mtime 是阻塞 stat，appScope 跑在 Default
         }.flowOn(Dispatchers.IO).collect { subs ->
-            _subscriptions.value = subs
+            // 覆盖安装后保留原订阅，但不能自动启动它或替用户另选订阅。
+            synchronized(this@SubscriptionRepositoryImpl) {
+                if (subs.any { it.id == _activeUuid.value && !it.type.isSupported }) setActive("")
+                _subscriptions.value = subs
+            }
         }
     }
 
@@ -140,6 +144,7 @@ class SubscriptionRepositoryImpl(
         userAgent: String,
         ageSecretKey: String,
     ): Subscription = profileLock.withLock {
+        if (!type.isSupported) throw ImportError.UnsupportedType()
         val uuid = Uuid.random().toString()
         val trimmedUA = userAgent.trim()
         val trimmedAge = ageSecretKey.trim()
@@ -188,6 +193,7 @@ class SubscriptionRepositoryImpl(
         if (existing == null) {
             val imported = importedDao.queryByUUID(uuid)
                 ?: throw IllegalArgumentException("Profile $uuid not found")
+            if (!imported.type.isSupported) throw ImportError.UnsupportedType()
             pendingDao.insert(
                 PendingEntity(
                     uuid = imported.uuid,
@@ -203,6 +209,7 @@ class SubscriptionRepositoryImpl(
                 )
             )
         } else {
+            if (!existing.type.isSupported) throw ImportError.UnsupportedType()
             pendingDao.update(
                 existing.copy(
                     name = name,
@@ -260,8 +267,8 @@ class SubscriptionRepositoryImpl(
         }
         pendingDao.remove(uuid)
 
-        // 首个导入自动激活
-        if (importedDao.count() == 1) {
+        // 其他版本保留下来的配置不妨碍首个可用订阅自动激活。
+        if (existingImported == null && _activeUuid.value.isEmpty()) {
             _activeUuid.value = uuid
             storage.putString(StorageKeys.ACTIVE_PROFILE_UUID, uuid)
         }
@@ -334,7 +341,7 @@ class SubscriptionRepositoryImpl(
             overrideIds = imported.overrideIds.decodeOverrideIds(),
             overrideSortPreference = imported.overrideSortPreference.decodeOverrideIds(),
             interval = imported.interval,
-            isActive = _activeUuid.value == uuid,
+            isActive = _activeUuid.value == uuid && imported.type.isSupported,
             imported = true,
         )
     }
@@ -410,14 +417,15 @@ class SubscriptionRepositoryImpl(
         pendingDao.remove(uuid)
         selectionDao.removeByUUID(uuid)
         if (wasActive) {
-            val remaining = importedDao.queryAllUUIDs()
-            setActive(remaining.firstOrNull() ?: "")
+            val next = importedDao.queryAll().firstOrNull { it.type.isSupported }
+            setActive(next?.uuid.orEmpty())
         }
     }
 
     // === 活跃配置管理 ===
 
     // uuid 同步写：调用方紧接着的 restartProxy 需要立刻读到新值，不能延后到下一个调度 tick
+    @Synchronized
     override fun setActive(id: String) {
         if (_activeUuid.value == id) return
         _activeUuid.value = id
@@ -426,6 +434,7 @@ class SubscriptionRepositoryImpl(
             val name = _subscriptions.value.find { it.id == id }?.name
                 ?: importedDao.queryByUUID(id)?.name
                 ?: ""
+            if (_activeUuid.value != id) return@launch
             storage.putString(StorageKeys.ACTIVE_PROFILE_NAME, name)
             ProxyServiceBridge.requestNotificationRefresh()
         }
@@ -484,7 +493,7 @@ class SubscriptionRepositoryImpl(
             updatedAt = (if (pending != null) fileManager?.getDirectoryLastModified(imported.uuid, pending = true) else null)
                 ?: fileManager?.getDirectoryLastModified(imported.uuid, pending = false)
                 ?: imported.createdAt,
-            isActive = imported.uuid == activeId,
+            isActive = imported.uuid == activeId && imported.type.isSupported,
             imported = true,
             pending = pending != null,
         )
@@ -508,6 +517,7 @@ data class LiveProviderSnapshot(
  */
 sealed class ImportError(message: String) : Exception(message) {
     class HttpStatus(val code: Int, description: String) : ImportError("HTTP $code $description")
+    class UnsupportedType : ImportError("unsupported profile type")
     class EmptyBody : ImportError("empty response body")
     class InvalidScheme(val source: String) : ImportError("unsupported scheme: $source")
     class InvalidName : ImportError("empty profile name")
@@ -519,6 +529,7 @@ sealed class ImportError(message: String) : Exception(message) {
  * URL 必须 http(s)、interval 0 或 ≥ 15min。
  */
 fun PendingEntity.enforceFieldValid() {
+    if (!type.isSupported) throw ImportError.UnsupportedType()
     if (name.isBlank() && type != ProfileType.Url) throw ImportError.InvalidName()
     if (type == ProfileType.Url) {
         val lower = source.lowercase()

@@ -369,6 +369,19 @@ class MishkaXRootService : Service() {
         val submodeMismatch = existingPid > 0 &&
                 submodeActive.isNotEmpty() &&
                 submodeActive != submode.storageValue
+        // 重连绕过了 prepareRuntimeTransform。覆盖安装后，旧内核可能仍在使用当前版本无法加载的订阅。
+        if (existingPid > 0 && !subscriptionMismatch && subscriptionId != null &&
+            subscriptionRepository.queryImported(subscriptionId)?.type?.isSupported != true
+        ) {
+            withContext(Dispatchers.Main.immediate) {
+                val startId = synchronized(opLock) {
+                    if (activeOp !== op || op.closed) return@withContext
+                    op.stopStartId
+                }
+                if (!destroyed) stopProxy(startId)
+            }
+            return
+        }
         if (subscriptionMismatch) {
             Log.i(
                 TAG,
@@ -434,6 +447,7 @@ class MishkaXRootService : Service() {
             }
             Log.i(TAG, "Attach-only reopen: no live mihomo to reconnect, staying stopped")
             RootHelper.cleanupOrphanedMihomo(
+                this@MishkaXRootService,
                 tunDevice = storage.getString(StorageKeys.ROOT_TUN_DEVICE, RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE)
             )
             if (!teardownRootRulesOrReport(tunMode, op)) return
@@ -457,7 +471,7 @@ class MishkaXRootService : Service() {
                 runner.stop()
             }
             val currentTun = storage.getString(StorageKeys.ROOT_TUN_DEVICE, RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE)
-            RootHelper.cleanupOrphanedMihomo(tunDevice = currentTun)
+            RootHelper.cleanupOrphanedMihomo(this@MishkaXRootService, currentTun)
             // 启动前把上一次残留的 iptables 规则（另一个 submode 可能还没清干净）彻底擦一遍
             if (!teardownRootRulesOrReport(tunMode, op)) return
         }

@@ -67,13 +67,8 @@ class MihomoRunner(private val context: Context) {
         externalController: String,
         subscriptionId: String?,
     ): Boolean {
-        if (pid <= 0 || !RootHelper.isAliveAsRoot(pid)) {
-            Log.w(TAG, "Attach failed: pid dead (pid=$pid)")
-            return false
-        }
-        val cmdline = RootHelper.readRootCmdline(pid)
-        if (!cmdline.contains("libmihomo_runner.so")) {
-            Log.w(TAG, "Attach failed: wrong cmdline (pid=$pid, cmdline=${cmdline.take(64)})")
+        if (!RootHelper.isOwnedRunner(context, pid)) {
+            Log.w(TAG, "Attach failed: no matching ROOT process (pid=$pid)")
             return false
         }
         if (!RootHelper.hasCoreCredentials(pid)) {
@@ -102,8 +97,7 @@ class MihomoRunner(private val context: Context) {
      */
     fun adoptForStop(pid: Int): Boolean {
         if (childPid > 0) return true
-        if (pid <= 0 || !RootHelper.isAliveAsRoot(pid)) return false
-        if (!RootHelper.readRootCmdline(pid).contains("libmihomo_runner.so")) return false
+        if (!RootHelper.isOwnedRunner(context, pid)) return false
         childPid = pid
         isRootMode = true
         Log.i(TAG, "Adopted persisted mihomo pid=$pid for stop")
@@ -270,12 +264,12 @@ class MihomoRunner(private val context: Context) {
             Log.i(TAG, "Stopping mihomo pid=$target (root=$isRootMode)")
             if (isRootMode) {
                 val tunDevice = PlatformStorage(context).getString(StorageKeys.ROOT_TUN_DEVICE, RuntimeOverrideBuilder.DEFAULT_TUN_DEVICE)
-                val killed = RootHelper.killAsRoot(target, tunDevice)
+                val killed = RootHelper.killAsRoot(context, target, tunDevice)
                 confirmedDead = if (killed) {
                     // killAsRoot 内部已通过 kill -0 确认进程退出
                     true
                 } else {
-                    RootHelper.killMihomoByName(tunDevice)
+                    RootHelper.cleanupOrphanedMihomo(context, tunDevice)
                     // pkill 兜底后复查确认是否真的杀掉
                     !RootHelper.isAliveAsRoot(target)
                 }
