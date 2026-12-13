@@ -47,6 +47,7 @@ fun AutomationScreen(
     val blurActive = backdrop != null
 
     Scaffold(
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -58,6 +59,7 @@ fun AutomationScreen(
         },
     ) { innerPadding ->
         LazyColumn(
+            overscrollEffect = null,
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)

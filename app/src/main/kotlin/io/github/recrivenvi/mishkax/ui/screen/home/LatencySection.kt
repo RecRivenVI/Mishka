@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.recrivenvi.mishkax.R
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.theme.StatusColors
 import io.github.recrivenvi.mishkax.util.FormatUtils
 import io.github.recrivenvi.mishkax.viewmodel.HomeUiState
@@ -37,8 +38,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.ceil
@@ -142,7 +141,7 @@ private fun LatencyHeader(
                     modifier = Modifier.size(24.dp),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Refresh,
+                        imageVector = AppIcons.Refresh,
                         contentDescription = stringResource(R.string.common_refresh),
                         modifier = Modifier
                             .size(16.dp)

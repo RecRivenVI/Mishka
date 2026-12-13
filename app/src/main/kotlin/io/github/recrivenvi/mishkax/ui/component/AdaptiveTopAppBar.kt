@@ -16,12 +16,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.recrivenvi.mishkax.R
-import io.github.recrivenvi.mishkax.ui.component.blur.LocalBlurEnabled
 import io.github.recrivenvi.mishkax.ui.component.blur.LocalTopAppBarBackdrop
 import io.github.recrivenvi.mishkax.ui.component.blur.LocalTopAppBarCenterObstructionStart
 import io.github.recrivenvi.mishkax.ui.component.blur.LocalTopAppBarTitleAlpha
@@ -33,13 +34,9 @@ import io.github.recrivenvi.mishkax.ui.util.rememberIsWideScreen
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical as miuixOverScrollVertical
 
@@ -64,10 +61,7 @@ private fun Modifier.topBarExtraTopInset(extraTopInset: () -> Dp): Modifier = la
     }
 }
 
-/**
- * 顶栏自适应：手机默认可折叠大标题，宽屏固定小标题；同时根据 [LocalTopBarStyle]
- * 在 [GlassTopAppBar]（默认）与原版 [TopAppBar] / [SmallTopAppBar] 间切换。
- */
+/** 手机默认可折叠大标题，宽屏固定小标题。 */
 @Composable
 fun AdaptiveTopAppBar(
     title: String,
@@ -76,6 +70,7 @@ fun AdaptiveTopAppBar(
     expandable: Boolean = !rememberIsWideScreen(),
     titleColor: Color = MiuixTheme.colorScheme.onSurface,
     titleAlpha: () -> Float = { titleColor.alpha },
+    backgroundAlpha: () -> Float = { 1f },
     defaultWindowInsetsPadding: Boolean = true,
     scrollBehavior: ScrollBehavior? = null,
     isContentScrolled: Boolean? = null,
@@ -98,7 +93,6 @@ fun AdaptiveTopAppBar(
             (isContentScrolled ?: (scrollBehavior?.state?.let { it.contentOffset < -1f } ?: false)) || overscrolled
         }
     }
-    val blurEnabled = LocalBlurEnabled.current
     GlassTopAppBar(
         title = title,
         isContentScrolled = resolvedContentScrolled,
@@ -108,7 +102,8 @@ fun AdaptiveTopAppBar(
             .topBarExtraTopInset(extraTopInset)
             .topBarStartInset(startInset),
         expandable = expandable,
-        progressiveBlur = blurEnabled,
+        progressiveBlur = backdrop != null,
+        backgroundAlpha = backgroundAlpha,
         backdrop = backdrop,
         scrollBehavior = scrollBehavior,
         bandBrush = bandBrush,
@@ -136,7 +131,7 @@ fun BackNavigationIcon(
         modifier = modifier,
     ) {
         Icon(
-            imageVector = MiuixIcons.Glass.ChevronBackward,
+            imageVector = AppIcons.ChevronBackward,
             contentDescription = stringResource(R.string.common_back),
             tint = MiuixTheme.colorScheme.onSurface,
             modifier = mirrorModifier.size(28.dp),
@@ -160,7 +155,7 @@ fun TopBarIconButton(
     }
     GlassIconButton(
         onClick = { if (enabled && !isLoading) onClick() },
-        modifier = modifier,
+        modifier = if (enabled && !isLoading) modifier else modifier.semantics { disabled() },
     ) {
         if (isLoading) {
             CircularProgressIndicator(size = 20.dp, strokeWidth = 2.dp)

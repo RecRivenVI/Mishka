@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.showToast
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.GlassDialogTextButton
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
@@ -94,15 +95,10 @@ import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.ChevronForward
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.icon.glass.Delete as GlassDelete
-import top.yukonga.miuix.kmp.icon.glass.Search as GlassSearch
 
 @Composable
 fun LogScreen(
@@ -185,6 +181,7 @@ fun LogScreen(
         modifier = Modifier.background(MiuixTheme.colorScheme.surface),
     ) {
         Scaffold(
+            popupHost = {},
             modifier = Modifier
                 .graphicsLayer { alpha = barAlpha.value }
                 .then(if (searchExpanded) Modifier.clearAndSetSemantics { } else Modifier),
@@ -202,12 +199,12 @@ fun LogScreen(
                         actions = {
                             TopBarIconButton(
                                 onClick = { searchExpanded = true },
-                                glassIcon = MiuixIcons.Glass.GlassSearch,
+                                glassIcon = AppIcons.Search,
                                 contentDescription = stringResource(R.string.log_search),
                             )
                             TopBarIconButton(
                                 onClick = { viewModel.clearLogs() },
-                                glassIcon = MiuixIcons.Glass.GlassDelete,
+                                glassIcon = AppIcons.Delete,
                                 contentDescription = stringResource(R.string.log_clear),
                             )
                         },
@@ -324,8 +321,8 @@ fun LogScreen(
             searchTopPadding = searchTopPadding,
             blurEnabled = blurEnabled,
             horizontalInsetsModifier = Modifier.horizontalCutoutPadding(),
-            searchIcon = MiuixIcons.Glass.GlassSearch,
-            closeIcon = MiuixIcons.Glass.Close,
+            searchIcon = AppIcons.Search,
+            closeIcon = AppIcons.Close,
         ) { query ->
             val filteredLogs = remember(query, logs) {
                 viewModel.filteredLogs(query)
@@ -493,7 +490,7 @@ private fun LogCard(
             }
 
             Icon(
-                imageVector = MiuixIcons.Glass.ChevronForward,
+                imageVector = AppIcons.ChevronForward,
                 contentDescription = null,
                 modifier = Modifier
                     .padding(start = 8.dp)

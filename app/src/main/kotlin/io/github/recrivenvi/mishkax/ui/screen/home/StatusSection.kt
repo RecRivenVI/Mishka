@@ -46,6 +46,7 @@ import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.StartupProgress
 import io.github.recrivenvi.mishkax.platform.StartupStep
 import io.github.recrivenvi.mishkax.platform.TunMode
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.GlassDialogTextButton
 import io.github.recrivenvi.mishkax.ui.component.blur.LocalPageBackdrop
 import io.github.recrivenvi.mishkax.ui.theme.ActionKind
@@ -64,9 +65,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassDialog
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronForward
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.preference.RadioButtonLocation
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -145,7 +143,7 @@ internal fun StatusContent(
                 )
             }
             Icon(
-                imageVector = MiuixIcons.Glass.ChevronForward,
+                imageVector = AppIcons.ChevronForward,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f),
@@ -173,7 +171,7 @@ internal fun StatusContent(
             }
             if (tunStackClickable) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.ChevronForward,
+                    imageVector = AppIcons.ChevronForward,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f),
@@ -323,7 +321,7 @@ internal fun StatusContent(
                         backgroundColor = restartColors.container,
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Glass.Refresh,
+                            imageVector = AppIcons.Refresh,
                             contentDescription = stringResource(R.string.home_restart),
                             modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
                             tint = restartColors.content,

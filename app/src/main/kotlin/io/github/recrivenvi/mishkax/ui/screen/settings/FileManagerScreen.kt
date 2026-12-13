@@ -48,6 +48,7 @@ fun FileManagerScreen(
     val blurActive = backdrop != null
 
     Scaffold(
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -60,6 +61,7 @@ fun FileManagerScreen(
     ) { innerPadding ->
         Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .horizontalCutoutPadding()

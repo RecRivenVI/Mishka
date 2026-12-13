@@ -5,10 +5,12 @@ on:
     paths-ignore:
       - "**.md"
     branches:
-      - main
+      - develop
+      - ninja
   pull_request:
     branches:
-      - main
+      - develop
+      - ninja
   workflow_dispatch:
 
 concurrency:
@@ -23,8 +25,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
           submodules: recursive
+          # 私有 mihomo 子模块需要有读取权限的令牌。
+          token: ${{ secrets.MIHOMO_REPO_TOKEN || github.token }}
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -42,10 +47,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Decode Android signing key
-        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        id: signing
+        if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/ninja') }}
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: echo "$SIGNING_KEY" | base64 -d > keystore.jks
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            printf '%s' "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Download GeoIP files
         run: ./gradlew :app:downloadGeoFiles
@@ -56,10 +66,10 @@ jobs:
       - name: Build Release APK
         run: ./gradlew :app:assembleRelease
         env:
-          KEYSTORE_PATH: "${{ github.workspace }}/keystore.jks"
-          KEYSTORE_PASS: ${{ secrets.KEY_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PATH: "${{ runner.temp }}/keystore.jks"
+          KEYSTORE_PASS: ${{ steps.signing.outputs.ready == 'true' && secrets.KEY_STORE_PASSWORD || '' }}
+          KEY_ALIAS: ${{ steps.signing.outputs.ready == 'true' && secrets.ALIAS || '' }}
+          KEY_PASSWORD: ${{ steps.signing.outputs.ready == 'true' && secrets.KEY_PASSWORD || '' }}
 
       - name: Upload Debug APK (arm64-v8a)
         uses: actions/upload-artifact@v7

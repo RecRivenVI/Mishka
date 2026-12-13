@@ -40,7 +40,6 @@ import io.github.recrivenvi.mishkax.viewmodel.ProviderViewModel
 import io.github.recrivenvi.mishkax.viewmodel.ProxyViewModel
 import io.github.recrivenvi.mishkax.viewmodel.SubscriptionViewModel
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
-import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -78,46 +77,8 @@ fun App(
     backupViewModel: BackupViewModel? = null,
     onRestartApp: () -> Unit = {},
 ) {
-    val colorSchemeMode = when {
-        !themeConfig.useMonet && themeConfig.colorMode == 1 -> ColorSchemeMode.Light
-        !themeConfig.useMonet && themeConfig.colorMode == 2 -> ColorSchemeMode.Dark
-        !themeConfig.useMonet -> ColorSchemeMode.System
-        themeConfig.colorMode == 1 -> ColorSchemeMode.MonetLight
-        themeConfig.colorMode == 2 -> ColorSchemeMode.MonetDark
-        else -> ColorSchemeMode.MonetSystem
-    }
     val isDark = themeConfig.resolveIsDark(isSystemInDarkTheme())
-    val systemSeedColor = if (themeConfig.useMonet && themeConfig.accentColor == ThemeAccentColor.Default) {
-        platformDynamicColors(isDark).primary
-    } else {
-        null
-    }
-    val keyColor = when {
-        !themeConfig.useMonet -> null
-        themeConfig.accentColor == ThemeAccentColor.Default -> systemSeedColor
-        else -> themeConfig.accentColor.seedColor
-    }
-    val controller = remember(themeConfig, colorSchemeMode, keyColor, isDark) {
-        ThemeController(
-            colorSchemeMode = colorSchemeMode,
-            keyColor = keyColor,
-            colorSpec = ThemeColorSpec.Spec2025,
-            paletteStyle = themeConfig.paletteStyle,
-        )
-    }
-    val colors = controller.currentColors()
-    val themedColors = remember(colors, isDark, themeConfig.pureBlack) {
-        if (themeConfig.useMonet && themeConfig.pureBlack && isDark) {
-            colors.copy(
-                background = Color.Black,
-                surface = Color.Black,
-            )
-        } else {
-            colors
-        }
-    }
-
-    MiuixTheme(colors = themedColors) {
+    MishkaXTheme(themeConfig, isDark) {
         val currentDensity = LocalDensity.current
         val appDensity = remember(currentDensity, themeConfig.densityScale) {
             Density(
@@ -135,7 +96,6 @@ fun App(
                 LocalContainerSize provides containerSize,
                 LocalBlurEnabled provides themeConfig.blurEnabled,
                 LocalTopBarBlurStyle provides themeConfig.topBarBlurStyle,
-                LocalContentColor provides MiuixTheme.colorScheme.onBackground,
             ) {
                 AppNavigation(
                     themeConfig = themeConfig,
@@ -170,5 +130,46 @@ fun App(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MishkaXTheme(themeConfig: ThemeConfig, isDark: Boolean, content: @Composable () -> Unit) {
+    val colorSchemeMode = when {
+        !themeConfig.useMonet && themeConfig.colorMode == 1 -> ColorSchemeMode.Light
+        !themeConfig.useMonet && themeConfig.colorMode == 2 -> ColorSchemeMode.Dark
+        !themeConfig.useMonet -> ColorSchemeMode.System
+        themeConfig.colorMode == 1 -> ColorSchemeMode.MonetLight
+        themeConfig.colorMode == 2 -> ColorSchemeMode.MonetDark
+        else -> ColorSchemeMode.MonetSystem
+    }
+    val systemSeedColor = if (themeConfig.useMonet && themeConfig.accentColor == ThemeAccentColor.Default) {
+        platformDynamicColors(isDark).primary
+    } else {
+        null
+    }
+    val keyColor = when {
+        !themeConfig.useMonet -> null
+        themeConfig.accentColor == ThemeAccentColor.Default -> systemSeedColor
+        else -> themeConfig.accentColor.seedColor
+    }
+    val controller = remember(colorSchemeMode, keyColor, themeConfig.paletteStyle, isDark) {
+        ThemeController(
+            colorSchemeMode = colorSchemeMode,
+            keyColor = keyColor,
+            colorSpec = ThemeColorSpec.Spec2025,
+            paletteStyle = themeConfig.paletteStyle,
+            isDark = isDark,
+        )
+    }
+    // 只有 controller 重载会向玻璃组件传递 Monet 模式。内层仅覆盖色板，切换纯黑时保留导航树。
+    MiuixTheme(controller = controller) {
+        val colors = MiuixTheme.colorScheme
+        val palette = if (themeConfig.useMonet && themeConfig.pureBlack && isDark) {
+            colors.copy(background = Color.Black, surface = Color.Black)
+        } else {
+            colors
+        }
+        MiuixTheme(colors = palette, content = content)
     }
 }

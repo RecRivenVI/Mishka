@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.recrivenvi.mishkax.ui.component.blur.LocalTopBarStartInset
@@ -59,8 +60,15 @@ val DualPaneDetailMinWidth = 400.dp
 val DualPaneDividerWidth = 1.dp
 val DualPaneMinWidth = DualPaneMasterMinWidth + DualPaneDividerWidth + DualPaneDetailMinWidth
 
-fun calculateDualPaneMasterWidth(availableWidth: Dp): Dp =
-    (availableWidth * 0.36f).coerceIn(DualPaneMasterMinWidth, DualPaneMasterMaxWidth)
+// 主栏是 Row 的第一个子项，测量时可用完整窗口宽度。侧栏动画只触发重新布局。
+fun Modifier.dualPaneMasterWidth(safeInsets: HorizontalSafeInsets, startInset: () -> Dp): Modifier = layout { measurable, constraints ->
+    val start = safeInsets.start + startInset()
+    val available = constraints.maxWidth.toDp() - start - safeInsets.end
+    val master = (available * 0.36f).coerceIn(DualPaneMasterMinWidth, DualPaneMasterMaxWidth)
+    val width = constraints.constrainWidth((master + start).roundToPx())
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(width, placeable.height) { placeable.placeRelative(0, 0) }
+}
 
 /** 宽屏阈值：窗口宽度达到此值时启用侧边导航栏与内容居中（平板、横屏、展开态折叠屏、桌面）。 */
 private val WideScreenMinWidth = 600.dp

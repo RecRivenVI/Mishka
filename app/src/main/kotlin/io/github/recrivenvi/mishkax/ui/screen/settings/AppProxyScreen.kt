@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.showToast
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.CardItem
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
@@ -86,15 +87,11 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.More
-import top.yukonga.miuix.kmp.icon.glass.Close
 import top.yukonga.miuix.kmp.preference.RadioButtonLocation
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.icon.glass.Search as GlassSearch
 
 @Composable
 fun AppProxyScreen(
@@ -123,6 +120,7 @@ fun AppProxyScreen(
 
     PageBackdropBox(modifier = Modifier.background(MiuixTheme.colorScheme.surface)) {
         Scaffold(
+            popupHost = {},
             modifier = Modifier
                 .graphicsLayer { alpha = barAlpha.value }
                 .then(if (searchExpanded) Modifier.clearAndSetSemantics { } else Modifier),
@@ -148,7 +146,7 @@ fun AppProxyScreen(
                         actions = {
                             TopBarIconButton(
                                 onClick = { searchExpanded = true },
-                                glassIcon = MiuixIcons.Glass.GlassSearch,
+                                glassIcon = AppIcons.Search,
                                 contentDescription = stringResource(R.string.app_proxy_search),
                             )
                             // 仅在非「允许所有应用」模式下显示菜单
@@ -161,7 +159,7 @@ fun AppProxyScreen(
                                     ),
                                 ) {
                                     Icon(
-                                        imageVector = MiuixIcons.Glass.More,
+                                        imageVector = AppIcons.More,
                                         contentDescription = stringResource(R.string.common_more),
                                         tint = MiuixTheme.colorScheme.onSurface,
                                         modifier = Modifier
@@ -314,8 +312,8 @@ fun AppProxyScreen(
             searchTopPadding = searchTopPadding,
             blurEnabled = blurEnabled,
             horizontalInsetsModifier = Modifier.horizontalCutoutPadding(),
-            searchIcon = MiuixIcons.Glass.GlassSearch,
-            closeIcon = MiuixIcons.Glass.Close,
+            searchIcon = AppIcons.Search,
+            closeIcon = AppIcons.Close,
         ) { query ->
             LaunchedEffect(query) {
                 viewModel.setSearchQuery(query)
@@ -454,7 +452,7 @@ fun AppProxyScreen(
                     anchor = moreAnchor,
                     anchorContent = {
                         Icon(
-                            imageVector = MiuixIcons.Glass.More,
+                            imageVector = AppIcons.More,
                             contentDescription = null,
                             tint = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.size(28.dp),

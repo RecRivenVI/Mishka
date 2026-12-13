@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
@@ -89,6 +90,7 @@ fun OverrideEditScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -100,6 +102,7 @@ fun OverrideEditScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -134,6 +137,7 @@ fun OverrideEditScreen(
                     SmallTitle(text = stringResource(R.string.override_name))
                     TextField(
                         state = nameState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         label = stringResource(R.string.override_name_placeholder),
                         useLabelAsPlaceholder = true,
                         modifier = Modifier
@@ -148,6 +152,7 @@ fun OverrideEditScreen(
                         SmallTitle(text = stringResource(R.string.override_url))
                         TextField(
                             state = urlState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             label = stringResource(R.string.override_url_placeholder),
                             useLabelAsPlaceholder = true,
                             modifier = Modifier

@@ -27,6 +27,7 @@ import io.github.recrivenvi.mishkax.data.bridge.MishkaXCoreBridge
 import io.github.recrivenvi.mishkax.platform.ProfileFileManager
 import io.github.recrivenvi.mishkax.platform.showToast
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -38,13 +39,11 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.scripta.editor.CodeEditor
 import top.yukonga.scripta.editor.EditorColors
 import top.yukonga.scripta.editor.EditorLanguage
 import top.yukonga.scripta.editor.rememberCodeEditorController
-import top.yukonga.miuix.kmp.icon.glass.Ok as GlassOk
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -71,6 +70,7 @@ fun FileManagerEditorScreen(
     val blurActive = backdrop != null
 
     Scaffold(
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 // 编辑屏纵向空间优先，固定小顶栏（编辑器内部滚动不经宿主 nestedScroll，大标题也无法折叠）
@@ -83,7 +83,7 @@ fun FileManagerEditorScreen(
                         TopBarIconButton(
                             enabled = canSave,
                             isLoading = isSaving,
-                            glassIcon = MiuixIcons.Glass.GlassOk,
+                            glassIcon = AppIcons.Ok,
                             contentDescription = stringResource(R.string.file_manager_save),
                             onClick = onSave@{
                                 if (fileManager == null) return@onSave

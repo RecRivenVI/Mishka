@@ -37,6 +37,8 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.platform.NetworkAddressType
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
+import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
 import io.github.recrivenvi.mishkax.ui.component.blur.LocalPageBackdrop
 import io.github.recrivenvi.mishkax.ui.util.sheetContentSafePadding
 import io.github.recrivenvi.mishkax.ui.util.sheetHeightTransition
@@ -47,14 +49,9 @@ import io.github.recrivenvi.mishkax.viewmodel.ProviderTrafficInfo
 import io.github.recrivenvi.mishkax.viewmodel.SystemInfoSnapshot
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassCard
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -156,59 +153,58 @@ internal fun SubscriptionTrafficDialog(
     onUpdateAll: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val backdrop = LocalPageBackdrop.current
     GlassBottomSheet(
         show = show,
-        backdrop = LocalPageBackdrop.current,
+        backdrop = backdrop,
+        progressiveBlur = backdrop != null,
         title = stringResource(R.string.home_subscription_provider_traffic),
         onDismissRequest = onDismiss,
         startAction = {
             // 打开弹窗时已自动 GET 重读快照；此按钮触发真实更新（会消耗订阅服务器配额）
-            IconButton(onClick = onUpdateAll, enabled = !isLoading) {
-                Icon(
-                    imageVector = MiuixIcons.Glass.Refresh,
-                    contentDescription = stringResource(R.string.home_provider_update_all),
-                    tint = MiuixTheme.colorScheme.onBackground,
-                )
-            }
+            TopBarIconButton(
+                onClick = onUpdateAll,
+                enabled = !isLoading,
+                glassIcon = AppIcons.Refresh,
+                contentDescription = stringResource(R.string.home_provider_update_all),
+            )
         },
         endAction = {
             val dismiss = LocalDismissState.current
-            IconButton(onClick = { dismiss?.invoke() }) {
-                Icon(
-                    imageVector = MiuixIcons.Glass.Close,
-                    contentDescription = stringResource(R.string.common_close),
-                    tint = MiuixTheme.colorScheme.onBackground,
-                )
-            }
+            TopBarIconButton(
+                onClick = { dismiss?.invoke() },
+                glassIcon = AppIcons.Close,
+                contentDescription = stringResource(R.string.common_close),
+            )
         },
     ) { innerPadding ->
+        val headerHeight = innerPadding.calculateTopPadding()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(innerPadding)
                 .sheetContentSafePadding()
-                .heightIn(min = 200.dp)
+                .heightIn(min = 200.dp + headerHeight)
                 .sheetHeightTransition(),
         ) {
             when {
                 // 刷新期间隐藏旧数据，只显示加载指示器，成功后再展示新内容
                 isLoading -> CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center).padding(innerPadding),
                 )
 
                 loadFailed -> ProviderTrafficMessage(
                     text = stringResource(R.string.home_subscription_provider_traffic_load_failed),
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center).padding(innerPadding),
                 )
 
                 providers.isEmpty() -> ProviderTrafficMessage(
                     text = stringResource(R.string.home_subscription_no_provider_traffic),
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center).padding(innerPadding),
                 )
 
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = 12.dp),
+                    contentPadding = PaddingValues(top = headerHeight, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(

@@ -215,7 +215,7 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.con
 
 val mihomoSubmoduleDir = rootProject.layout.projectDirectory.dir("mihomo")
 val mishkaxCoreSourceDir = rootProject.layout.projectDirectory.dir("app/src/main/native/mishkax_core")
-val mihomoBuildTags = listOf("cmfa", "mishka", "with_gvisor")
+val mihomoBuildTags = listOf("cmfa", "mishkax", "with_gvisor")
 val mihomoVersion = providers.gradleProperty("mihomo.version").orElse("dev").get()
 val mihomoVersionPath = "github.com/metacubex/mihomo/constant.Version"
 val ndkDirectoryProvider = androidComponents.sdkComponents.ndkDirectory

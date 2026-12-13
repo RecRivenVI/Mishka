@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -35,6 +36,7 @@ import io.github.recrivenvi.mishkax.platform.WifiPolicyAction
 import io.github.recrivenvi.mishkax.platform.WifiPolicyController
 import io.github.recrivenvi.mishkax.platform.showToast
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.CardItem
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -53,10 +55,6 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.WiFi
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -242,6 +240,7 @@ fun WifiPolicyScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -253,6 +252,7 @@ fun WifiPolicyScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -366,13 +366,14 @@ private fun SsidInputRow(
         ) {
             Icon(
                 modifier = Modifier.size(28.dp),
-                imageVector = MiuixIcons.Glass.WiFi,
+                imageVector = AppIcons.WiFi,
                 contentDescription = stringResource(R.string.wifi_policy_ssid_scan),
                 tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             )
         }
         TextField(
             state = state,
+            lineLimits = TextFieldLineLimits.SingleLine,
             // 与两侧 40dp 圆形按钮等高，默认 16dp 垂直内边距会把高度撑到 ~53dp
             modifier = Modifier
                 .weight(1f)
@@ -389,7 +390,7 @@ private fun SsidInputRow(
         ) {
             Icon(
                 modifier = Modifier.size(28.dp),
-                imageVector = MiuixIcons.Glass.Add,
+                imageVector = AppIcons.Add,
                 contentDescription = stringResource(R.string.wifi_policy_ssid_add),
                 tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             )
@@ -413,7 +414,7 @@ private fun SsidListItem(
             ) {
                 Icon(
                     modifier = Modifier.size(28.dp),
-                    imageVector = MiuixIcons.Glass.Delete,
+                    imageVector = AppIcons.Delete,
                     contentDescription = stringResource(R.string.common_delete),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )

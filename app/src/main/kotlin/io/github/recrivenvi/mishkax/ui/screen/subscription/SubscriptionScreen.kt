@@ -34,6 +34,7 @@ import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.domain.model.ProfileType
 import io.github.recrivenvi.mishkax.domain.model.Subscription
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.GlassDialogTextButton
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -57,16 +58,10 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.MoreCircle
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.icon.glass.Add as GlassAdd
-import top.yukonga.miuix.kmp.icon.glass.Refresh as GlassRefresh
 
 /**
  * 订阅列表页面
@@ -116,6 +111,7 @@ private fun SubscriptionScreenContent(
     val blurActive = backdrop != null
 
     Scaffold(
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -127,13 +123,13 @@ private fun SubscriptionScreenContent(
                             TopBarIconButton(
                                 onClick = onUpdateAll,
                                 enabled = !uiState.isLoading,
-                                glassIcon = MiuixIcons.Glass.GlassRefresh,
+                                glassIcon = AppIcons.Refresh,
                                 contentDescription = stringResource(R.string.subscription_update_all),
                             )
                         }
                         TopBarIconButton(
                             onClick = onNavigateAdd,
-                            glassIcon = MiuixIcons.Glass.GlassAdd,
+                            glassIcon = AppIcons.Add,
                             contentDescription = stringResource(R.string.subscription_add),
                         )
                     },
@@ -142,6 +138,7 @@ private fun SubscriptionScreenContent(
         },
     ) { innerPadding ->
         LazyVerticalGrid(
+            overscrollEffect = null,
             columns = GridCells.Adaptive(minSize = 320.dp),
             modifier = Modifier
                 .fillMaxSize()
@@ -334,7 +331,7 @@ private fun SubscriptionItem(
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
-                    imageVector = MiuixIcons.Glass.MoreCircle,
+                    imageVector = AppIcons.MoreCircle,
                     contentDescription = stringResource(R.string.common_edit),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
@@ -349,7 +346,7 @@ private fun SubscriptionItem(
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
-                    imageVector = MiuixIcons.Glass.Refresh,
+                    imageVector = AppIcons.Refresh,
                     contentDescription = stringResource(R.string.common_update),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
@@ -363,7 +360,7 @@ private fun SubscriptionItem(
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
-                    imageVector = MiuixIcons.Glass.Delete,
+                    imageVector = AppIcons.Delete,
                     contentDescription = stringResource(R.string.common_delete),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )

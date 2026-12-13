@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -67,8 +68,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
@@ -122,6 +121,7 @@ fun ProviderScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -132,7 +132,7 @@ fun ProviderScreen(
                         actions = {
                             TopBarIconButton(
                                 onClick = { viewModel.updateAll() },
-                                glassIcon = MiuixIcons.Glass.Refresh,
+                                glassIcon = AppIcons.Refresh,
                                 contentDescription = stringResource(R.string.subscription_update_all),
                             )
                         },
@@ -166,6 +166,7 @@ fun ProviderScreen(
                     .filter { it.key.isRuleProvider != pageIsRuleProvider }
                     .sortedBy { it.key.name }
                 LazyColumn(
+                    overscrollEffect = null,
                     state = listStates[page],
                     modifier = Modifier
                         .fillMaxSize()
@@ -294,7 +295,7 @@ private fun ProviderItem(
                                     role = Role.Button,
                                     onClick = onUpdate,
                                 ),
-                            imageVector = MiuixIcons.Glass.Refresh,
+                            imageVector = AppIcons.Refresh,
                             contentDescription = stringResource(R.string.provider_update),
                             colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurfaceVariantSummary),
                         )

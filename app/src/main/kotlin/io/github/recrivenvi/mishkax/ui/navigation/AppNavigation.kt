@@ -4,7 +4,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -65,6 +64,7 @@ import io.github.recrivenvi.mishkax.platform.FilePicker
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.StorageKeys
 import io.github.recrivenvi.mishkax.platform.WifiPolicyController
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.LocalTopLayer
 import io.github.recrivenvi.mishkax.ui.component.TopLayerHost
 import io.github.recrivenvi.mishkax.ui.component.TopLayerState
@@ -111,7 +111,7 @@ import io.github.recrivenvi.mishkax.ui.theme.ThemeConfig
 import io.github.recrivenvi.mishkax.ui.util.DualPaneDividerWidth
 import io.github.recrivenvi.mishkax.ui.util.DualPaneMinWidth
 import io.github.recrivenvi.mishkax.ui.util.LocalHorizontalCutoutSides
-import io.github.recrivenvi.mishkax.ui.util.calculateDualPaneMasterWidth
+import io.github.recrivenvi.mishkax.ui.util.dualPaneMasterWidth
 import io.github.recrivenvi.mishkax.ui.util.isInMultiWindowMode
 import io.github.recrivenvi.mishkax.ui.util.rememberHorizontalSafeInsets
 import io.github.recrivenvi.mishkax.ui.util.rememberIsWideScreen
@@ -139,11 +139,6 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.glass.GlassNavigationRail
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Cloud
-import top.yukonga.miuix.kmp.icon.glass.ControlCenter
-import top.yukonga.miuix.kmp.icon.glass.HomeFill
-import top.yukonga.miuix.kmp.icon.glass.SettingsFill
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.NavEntryBuilder
@@ -501,8 +496,7 @@ fun AppNavigation(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (useNavigationRail) Modifier.background(MiuixTheme.colorScheme.surface) else Modifier)
-                    .then(if (useNavigationRail) Modifier.clipToBounds() else Modifier),
+                    .then(if (useNavigationRail) Modifier.background(MiuixTheme.colorScheme.surface) else Modifier),
             ) {
                 PageBackdropBox(modifier = Modifier.fillMaxSize()) {
                 Box(
@@ -543,7 +537,8 @@ fun AppNavigation(
                         LocalTopBarStartInset provides topBarStartInset,
                         LocalCollapsedRailTopObstruction provides collapsedRailTopObstruction,
                     ) {
-                        val navCornerRadius = if (isInMultiWindowMode()) 0.dp else rememberNavSystemCornerRadius()
+                        val splitPane = isSettingsDualPane && (mainPagerState.selectedPage == 1 || mainPagerState.selectedPage == 3)
+                        val navCornerRadius = if (isInMultiWindowMode() || splitPane) 0.dp else rememberNavSystemCornerRadius()
                         NavDisplay(
                             backStack = backStack,
                             onBack = { navigator.pop() },
@@ -685,15 +680,15 @@ fun AppNavigation(
                     val settingsLabel = stringResource(R.string.nav_settings)
                     val glassItems = remember(homeLabel, proxyLabel, subscriptionLabel, settingsLabel) {
                         listOf(
-                            GlassNavigationItem(icon = MiuixIcons.Glass.HomeFill, label = homeLabel, contentDescription = homeLabel),
-                            GlassNavigationItem(icon = MiuixIcons.Glass.ControlCenter, label = proxyLabel, contentDescription = proxyLabel),
+                            GlassNavigationItem(icon = AppIcons.Home, label = homeLabel, contentDescription = homeLabel),
+                            GlassNavigationItem(icon = AppIcons.ControlCenter, label = proxyLabel, contentDescription = proxyLabel),
                             GlassNavigationItem(
-                                icon = MiuixIcons.Glass.Cloud,
+                                icon = AppIcons.Cloud,
                                 label = subscriptionLabel,
                                 contentDescription = subscriptionLabel,
                             ),
                             GlassNavigationItem(
-                                icon = MiuixIcons.Glass.SettingsFill,
+                                icon = AppIcons.Settings,
                                 label = settingsLabel,
                                 contentDescription = settingsLabel
                             ),
@@ -799,11 +794,9 @@ private fun MainPage(
                     )
                 }
 
-                3 -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                3 -> Box(modifier = Modifier.fillMaxSize()) {
                     val safeInsets = rememberHorizontalSafeInsets()
-                    val startInset = LocalTopBarStartInset.current()
-                    val availableWidth = (maxWidth - startInset - safeInsets.start - safeInsets.end).coerceAtLeast(0.dp)
-                    val masterPaneWidth = calculateDualPaneMasterWidth(availableWidth) + startInset + safeInsets.start
+                    val startInset = LocalTopBarStartInset.current
                     var suppressDetailTransition by remember { mutableStateOf(false) }
                     LaunchedEffect(suppressDetailTransition) {
                         if (suppressDetailTransition) {
@@ -826,8 +819,7 @@ private fun MainPage(
                         Row(modifier = Modifier.fillMaxSize()) {
                             Box(
                                 modifier = Modifier
-                                    .width(masterPaneWidth)
-                                    .clipToBounds()
+                                    .dualPaneMasterWidth(safeInsets, startInset)
                                     .fillMaxHeight(),
                             ) {
                                 CompositionLocalProvider(
@@ -966,31 +958,31 @@ private fun MainPage(
             val bottomBarBlurActive = bottomBarBackdrop != null
             val navigationItems = remember(homeLabel, proxyLabel, subscriptionLabel, settingsLabel) {
                 listOf(
-                    NavigationItem(label = homeLabel, icon = MiuixIcons.Glass.HomeFill),
-                    NavigationItem(label = proxyLabel, icon = MiuixIcons.Glass.ControlCenter),
-                    NavigationItem(label = subscriptionLabel, icon = MiuixIcons.Glass.Cloud),
-                    NavigationItem(label = settingsLabel, icon = MiuixIcons.Glass.SettingsFill),
+                    NavigationItem(label = homeLabel, icon = AppIcons.Home),
+                    NavigationItem(label = proxyLabel, icon = AppIcons.ControlCenter),
+                    NavigationItem(label = subscriptionLabel, icon = AppIcons.Cloud),
+                    NavigationItem(label = settingsLabel, icon = AppIcons.Settings),
                 )
             }
             val glassNavigationItems = remember(homeLabel, proxyLabel, subscriptionLabel, settingsLabel) {
                 listOf(
                     GlassNavigationItem(
-                        icon = MiuixIcons.Glass.HomeFill,
+                        icon = AppIcons.Home,
                         label = homeLabel,
                         contentDescription = homeLabel,
                     ),
                     GlassNavigationItem(
-                        icon = MiuixIcons.Glass.ControlCenter,
+                        icon = AppIcons.ControlCenter,
                         label = proxyLabel,
                         contentDescription = proxyLabel,
                     ),
                     GlassNavigationItem(
-                        icon = MiuixIcons.Glass.Cloud,
+                        icon = AppIcons.Cloud,
                         label = subscriptionLabel,
                         contentDescription = subscriptionLabel,
                     ),
                     GlassNavigationItem(
-                        icon = MiuixIcons.Glass.SettingsFill,
+                        icon = AppIcons.Settings,
                         label = settingsLabel,
                         contentDescription = settingsLabel,
                     ),

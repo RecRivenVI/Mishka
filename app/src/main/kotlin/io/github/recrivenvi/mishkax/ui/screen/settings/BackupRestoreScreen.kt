@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import io.github.recrivenvi.mishkax.platform.FilePicker
 import io.github.recrivenvi.mishkax.platform.PlatformStorage
 import io.github.recrivenvi.mishkax.platform.StorageKeys
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.CardItem
 import io.github.recrivenvi.mishkax.ui.component.GlassDialogTextButton
@@ -49,13 +51,10 @@ import io.github.recrivenvi.mishkax.viewmodel.BackupViewModel
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Backup
-import top.yukonga.miuix.kmp.icon.glass.Import
+import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -83,6 +82,7 @@ fun BackupRestoreScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -94,6 +94,7 @@ fun BackupRestoreScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -246,7 +247,7 @@ private fun LocalBackupDialog(
             title = stringResource(R.string.backup_export_local),
             startAction = {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Backup,
+                    imageVector = AppIcons.Backup,
                     contentDescription = null,
                     modifier = Modifier.padding(end = 16.dp),
                     tint = MiuixTheme.colorScheme.onSurface,
@@ -260,7 +261,7 @@ private fun LocalBackupDialog(
             title = stringResource(R.string.backup_restore_local),
             startAction = {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Import,
+                    imageVector = AppIcons.Import,
                     contentDescription = null,
                     modifier = Modifier.padding(end = 16.dp),
                     tint = MiuixTheme.colorScheme.onSurface,
@@ -323,24 +324,27 @@ private fun WebDavDialog(
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState()),
             ) {
-                TextField(
+                GlassTextField(
                     state = urlState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                         .padding(bottom = 8.dp),
                     label = stringResource(R.string.backup_server_url),
                 )
-                TextField(
+                GlassTextField(
                     state = usernameState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                         .padding(bottom = 8.dp),
                     label = stringResource(R.string.backup_username),
                 )
-                TextField(
+                GlassTextField(
                     state = passwordState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
@@ -351,7 +355,7 @@ private fun WebDavDialog(
                     title = stringResource(R.string.backup_now),
                     startAction = {
                         Icon(
-                            imageVector = MiuixIcons.Glass.Backup,
+                            imageVector = AppIcons.Backup,
                             contentDescription = null,
                             modifier = Modifier.padding(end = 16.dp),
                             tint = MiuixTheme.colorScheme.onSurface,
@@ -365,7 +369,7 @@ private fun WebDavDialog(
                     title = stringResource(R.string.backup_restore_now),
                     startAction = {
                         Icon(
-                            imageVector = MiuixIcons.Glass.Import,
+                            imageVector = AppIcons.Import,
                             contentDescription = null,
                             modifier = Modifier.padding(end = 16.dp),
                             tint = MiuixTheme.colorScheme.onSurface,

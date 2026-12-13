@@ -73,7 +73,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -114,11 +113,11 @@ fun AboutScreen(
     )
 
     val backdrop = rememberBlurBackdrop()
-    val blurActive = backdrop != null && heroCollapsed
 
     Scaffold(
+        popupHost = {},
         topBar = {
-            BlurredBar(backdrop = backdrop, blurActive = blurActive) {
+            BlurredBar(backdrop = backdrop) {
                 AdaptiveTopAppBar(
                     title = stringResource(R.string.about_title),
                     contentModifier = Modifier.horizontalCutoutPadding(applySidebarInset = false),
@@ -126,6 +125,8 @@ fun AboutScreen(
                     scrollBehavior = scrollBehavior,
                     titleColor = colorScheme.onSurface,
                     titleAlpha = { titleAlpha.value },
+                    backgroundAlpha = { if (heroCollapsed) 1f else 0f },
+                    isContentScrolled = lazyListState.canScrollBackward,
                     defaultWindowInsetsPadding = false,
                     navigationIcon = { BackNavigationIcon(onBack) },
                 )
@@ -160,11 +161,9 @@ private fun AboutContent(
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
-    val backdrop = rememberLayerBackdrop()
-
     val isDark = LocalAppDarkMode.current
     val blurEnabled by rememberBlurEnabled()
-    val effectBackground = remember(blurEnabled) { isRuntimeShaderSupported() && blurEnabled }
+    val backdrop = if (blurEnabled) rememberLayerBackdrop() else null
 
     val logoBlend = remember(isDark) {
         if (isDark) {
@@ -201,11 +200,11 @@ private fun AboutContent(
     )
 
     BgEffectBackground(
-        dynamicBackground = effectBackground,
+        dynamicBackground = blurEnabled,
         modifier = Modifier.fillMaxSize(),
-        bgModifier = Modifier.layerBackdrop(backdrop),
+        bgModifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier,
         isFullSize = true,
-        effectBackground = effectBackground,
+        effectBackground = blurEnabled,
         alpha = { 1f - scrollProgress() },
     ) {
         Column(
@@ -238,7 +237,7 @@ private fun AboutContent(
                     modifier = Modifier
                         .requiredSize(250.dp)
                         .then(
-                            if (blurEnabled) {
+                            if (backdrop != null) {
                                 Modifier.textureBlur(
                                     backdrop = backdrop,
                                     shape = RoundedCornerShape(0.dp),
@@ -264,7 +263,7 @@ private fun AboutContent(
                         scaleY = 1 - (p * 0.05f)
                     }
                     .then(
-                        if (blurEnabled) {
+                        if (backdrop != null) {
                             Modifier.textureBlur(
                                 backdrop = backdrop,
                                 shape = RoundedCornerShape(16.dp),

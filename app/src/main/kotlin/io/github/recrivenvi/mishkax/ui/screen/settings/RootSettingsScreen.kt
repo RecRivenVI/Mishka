@@ -111,6 +111,7 @@ fun RootSettingsScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -122,6 +123,7 @@ fun RootSettingsScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)

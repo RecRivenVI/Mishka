@@ -30,7 +30,7 @@ Kotlin（AGP 9 内置，不加独立 kotlin 插件）+ KSP。UI：Compose（经 
 
 ```
 build-logic/  ProjectConfig（坐标/SDK）+ GoBuildTask（Go 交叉编译）
-mihomo/    submodule（YuKongA/mihomo branch Mishka，5 patch）
+mihomo/    submodule（RecRivenVI/mihomo，以 gitlink 为准）
 scripta/   includeBuild 复合构建（YAML 编辑器），app 依赖 scripta:editor
 app/src/main/
 ├── kotlin/.../mishkax/  App / MainActivity / MishkaXApplication（startKoin + 全局初始化）
@@ -117,7 +117,7 @@ DELETE → 三表清理 + imported/{uuid}/ + pending/{uuid}/ 删除
 
 ## 构建
 
-mihomo 经 submodule 引入 MishkaX fork（branch `Mishka`）。Gradle 按 ABI 驱动 Go 构建（支持 arm64-v8a / armeabi-v7a / x86_64 / x86 四架构分包），产物落 `app/src/main/jniLibs/<ABI>/`；`assemble` 自动触发 buildMihomo / CMake，`downloadGeoFiles` 需手动或 CI 跑。刷新 Baseline Profile：`./gradlew :app:generateReleaseBaselineProfile`（需 adb 连 arm64 真机，产物提交进仓库）。
+mihomo 经 submodule 引入 MishkaX fork，内核提交由当前分支的 gitlink 固定。Gradle 按 ABI 驱动 Go 构建（支持 arm64-v8a / armeabi-v7a / x86_64 / x86 四架构分包），产物落 `app/src/main/jniLibs/<ABI>/`；`assemble` 自动触发 buildMihomo / CMake，`downloadGeoFiles` 需手动或 CI 跑。刷新 Baseline Profile：`./gradlew :app:generateReleaseBaselineProfile`（需 adb 连 arm64 真机，产物提交进仓库）。
 
 **`downloadGeoFiles` 是 `outputs.upToDateWhen { false }`**：上游 `latest` tag 原地重发布，URL 与本地文件都不变，Gradle 只会一直判 UP-TO-DATE，本地永远停在第一次抓到的那份（CI 全新 clone 没有任务历史，察觉不到）。它没有下游依赖、只在被点名时才跑，「调了就去取最新」正是该有的语义。任务本身：URL 表是 `@Input`、连接与读取都有超时、响应必须 200 且体积过下限（404 / 限流的 HTML 会被原样写成 `geoip.metadb`，构建全绿而运行时加载失败）、先落 `.part` 再 rename。它的 `@OutputDirectory` 就是 `src/main/assets`，同时是 `mergeAssets` 的输入源，故对 `merge*Assets` 声明 `mustRunAfter`——否则两者出现在同一次调用里，Gradle 会以「消费了未声明依赖的任务输出」中止。
 

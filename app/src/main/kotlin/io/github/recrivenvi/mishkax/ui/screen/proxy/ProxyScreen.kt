@@ -45,6 +45,7 @@ import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.State
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -92,6 +93,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.CardSegment
 import io.github.recrivenvi.mishkax.ui.component.TopLayer
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -110,7 +112,7 @@ import io.github.recrivenvi.mishkax.ui.theme.StatusColors
 import io.github.recrivenvi.mishkax.ui.util.DualPaneDividerWidth
 import io.github.recrivenvi.mishkax.ui.util.DualPaneMinWidth
 import io.github.recrivenvi.mishkax.ui.util.LocalHorizontalCutoutSides
-import io.github.recrivenvi.mishkax.ui.util.calculateDualPaneMasterWidth
+import io.github.recrivenvi.mishkax.ui.util.dualPaneMasterWidth
 import io.github.recrivenvi.mishkax.ui.util.horizontalCutoutPadding
 import io.github.recrivenvi.mishkax.ui.util.rememberHorizontalSafeInsets
 import io.github.recrivenvi.mishkax.viewmodel.ProxyGroupUi
@@ -133,12 +135,6 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronForward
-import top.yukonga.miuix.kmp.icon.glass.More
-import top.yukonga.miuix.kmp.icon.glass.Pin
-import top.yukonga.miuix.kmp.icon.glass.Refresh
-import top.yukonga.miuix.kmp.icon.glass.Unpin
 import top.yukonga.miuix.kmp.interfaces.HoldDownInteraction
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -148,7 +144,6 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import kotlin.math.roundToInt
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import top.yukonga.miuix.kmp.icon.glass.Sort as GlassSort
 
 private class GroupRowsCacheEntry(
     val all: ImmutableList<String>,
@@ -332,10 +327,12 @@ private fun ProxyScreenContent(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val safeInsets = rememberHorizontalSafeInsets()
-        val startInset = LocalTopBarStartInset.current()
-        val contentWidth = (maxWidth - startInset - safeInsets.start - safeInsets.end).coerceAtLeast(0.dp)
-        val isTablet = contentWidth >= DualPaneMinWidth && groups.isNotEmpty()
-        val masterPaneWidth = calculateDualPaneMasterWidth(contentWidth) + startInset + safeInsets.start
+        val startInset = LocalTopBarStartInset.current
+        val safeWidth = maxWidth - safeInsets.start - safeInsets.end
+        val fitsDualPane by remember(safeWidth, startInset) {
+            computedStateOf { safeWidth - startInset() >= DualPaneMinWidth }
+        }
+        val isTablet = fitsDualPane && groups.isNotEmpty()
         val selectedGroup = selectedGroupName?.let { name -> groups.firstOrNull { it.name == name } }
         LaunchedEffect(isTablet, groups) {
             if (isTablet) {
@@ -366,7 +363,7 @@ private fun ProxyScreenContent(
                     ),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.GlassSort,
+                        imageVector = AppIcons.Sort,
                         contentDescription = stringResource(R.string.proxy_sort_title),
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier
@@ -382,7 +379,7 @@ private fun ProxyScreenContent(
                     ),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.More,
+                        imageVector = AppIcons.More,
                         contentDescription = stringResource(R.string.common_more),
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier
@@ -400,13 +397,14 @@ private fun ProxyScreenContent(
             Row(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
-                        .width(masterPaneWidth)
+                        .dualPaneMasterWidth(safeInsets, startInset)
                         .fillMaxHeight(),
                 ) {
                     CompositionLocalProvider(
                         LocalHorizontalCutoutSides provides WindowInsetsSides.Start,
                     ) {
                         Scaffold(
+                            popupHost = {},
                             modifier = Modifier.fillMaxSize(),
                             topBar = {
                                 BlurredBar(backdrop = masterBackdrop, blurActive = masterBackdrop != null) {
@@ -418,6 +416,7 @@ private fun ProxyScreenContent(
                             },
                         ) { innerPadding ->
                             LazyColumn(
+                                overscrollEffect = null,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .then(if (masterBackdrop != null) Modifier.layerBackdrop(masterBackdrop) else Modifier)
@@ -508,7 +507,7 @@ private fun ProxyScreenContent(
                                             )
                                             Spacer(Modifier.width(8.dp))
                                             Image(
-                                                imageVector = MiuixIcons.Glass.ChevronForward,
+                                                imageVector = AppIcons.ChevronForward,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(15.dp),
                                                 colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurfaceVariantSummary),
@@ -539,6 +538,7 @@ private fun ProxyScreenContent(
                         LocalTopBarExtraTopInset provides LocalCollapsedRailTopObstruction.current,
                     ) {
                         Scaffold(
+                            popupHost = {},
                             modifier = Modifier.fillMaxSize(),
                             topBar = {
                                 BlurredBar(backdrop = detailBackdrop, blurActive = detailBackdrop != null) {
@@ -571,6 +571,7 @@ private fun ProxyScreenContent(
                                     { proxyName: String -> onSelectProxyStable(selectedGroup.name, proxyName) }
                                 }
                                 LazyVerticalGrid(
+                                    overscrollEffect = null,
                                     columns = if (singleColumn) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 180.dp),
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -656,7 +657,7 @@ private fun ProxyScreenContent(
                                                         modifier = Modifier.size(32.dp),
                                                     ) {
                                                         Icon(
-                                                            imageVector = MiuixIcons.Glass.Unpin,
+                                                            imageVector = AppIcons.Unpin,
                                                             contentDescription = stringResource(R.string.proxy_unfix),
                                                             modifier = Modifier.size(18.dp),
                                                             tint = StatusColors.warning,
@@ -673,7 +674,7 @@ private fun ProxyScreenContent(
                                                         CircularProgressIndicator(size = 16.dp, strokeWidth = 2.dp)
                                                     } else {
                                                         Icon(
-                                                            imageVector = MiuixIcons.Glass.Refresh,
+                                                            imageVector = AppIcons.Refresh,
                                                             contentDescription = stringResource(R.string.proxy_test_group_delay),
                                                             modifier = Modifier.size(18.dp),
                                                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -712,6 +713,7 @@ private fun ProxyScreenContent(
             val backdrop = rememberBlurBackdrop()
             val blurActive = backdrop != null
             Scaffold(
+                popupHost = {},
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     BlurredBar(backdrop = backdrop, blurActive = blurActive) {
@@ -724,6 +726,7 @@ private fun ProxyScreenContent(
                 },
             ) { innerPadding ->
                 LazyColumn(
+                    overscrollEffect = null,
                     modifier = Modifier
                         .fillMaxSize()
                         .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -935,7 +938,7 @@ private fun ProxyScreenContent(
                 anchor = sortAnchor,
                 anchorContent = {
                     Icon(
-                        imageVector = MiuixIcons.Glass.GlassSort,
+                        imageVector = AppIcons.Sort,
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(28.dp),
@@ -950,7 +953,7 @@ private fun ProxyScreenContent(
                 anchor = moreAnchor,
                 anchorContent = {
                     Icon(
-                        imageVector = MiuixIcons.Glass.More,
+                        imageVector = AppIcons.More,
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(28.dp),
@@ -1080,7 +1083,7 @@ private fun ProxyGroupHeader(
                 modifier = Modifier.size(24.dp),
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Unpin,
+                    imageVector = AppIcons.Unpin,
                     contentDescription = stringResource(R.string.proxy_unfix),
                     modifier = Modifier.size(16.dp),
                     tint = StatusColors.warning,
@@ -1100,7 +1103,7 @@ private fun ProxyGroupHeader(
                 )
             } else {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Refresh,
+                    imageVector = AppIcons.Refresh,
                     contentDescription = stringResource(R.string.proxy_test_group_delay),
                     modifier = Modifier.size(16.dp),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -1110,7 +1113,7 @@ private fun ProxyGroupHeader(
         Spacer(Modifier.width(8.dp))
         val layoutDirection = LocalLayoutDirection.current
         Image(
-            imageVector = MiuixIcons.Glass.ChevronForward,
+            imageVector = AppIcons.ChevronForward,
             contentDescription = null,
             modifier = Modifier
                 .size(15.dp)
@@ -1317,7 +1320,7 @@ private fun ProxyNodeCard(
                 ) {
                     if (isFixed) {
                         Icon(
-                            imageVector = MiuixIcons.Glass.Pin,
+                            imageVector = AppIcons.Pin,
                             contentDescription = stringResource(R.string.proxy_fixed),
                             modifier = Modifier.size(11.dp),
                             tint = StatusColors.warning,
@@ -1374,7 +1377,7 @@ private fun ProxyNodeCard(
                         )
 
                         else -> Icon(
-                            imageVector = MiuixIcons.Glass.Refresh,
+                            imageVector = AppIcons.Refresh,
                             contentDescription = testNodeDelayLabel,
                             modifier = Modifier.size(14.dp),
                             tint = StatusColors.neutral,

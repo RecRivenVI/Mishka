@@ -24,6 +24,7 @@ import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.domain.model.OverrideFormat
 import io.github.recrivenvi.mishkax.platform.showToast
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
 import io.github.recrivenvi.mishkax.ui.component.blur.rememberBlurBackdrop
@@ -35,12 +36,10 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.scripta.editor.CodeEditor
 import top.yukonga.scripta.editor.EditorColors
 import top.yukonga.scripta.editor.EditorLanguage
 import top.yukonga.scripta.editor.rememberCodeEditorController
-import top.yukonga.miuix.kmp.icon.glass.Ok as GlassOk
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -73,6 +72,7 @@ fun OverrideFileEditorScreen(
     val blurActive = backdrop != null
 
     Scaffold(
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -84,7 +84,7 @@ fun OverrideFileEditorScreen(
                         TopBarIconButton(
                             enabled = canSave,
                             isLoading = saving || state.isLoading,
-                            glassIcon = MiuixIcons.Glass.GlassOk,
+                            glassIcon = AppIcons.Ok,
                             contentDescription = stringResource(R.string.common_save),
                             onClick = {
                                 val version = controller.documentVersion

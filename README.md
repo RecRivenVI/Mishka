@@ -99,7 +99,7 @@ git submodule update --init --recursive
 ./gradlew :app:compileDebugKotlin -x buildMihomo_arm64_v8a
 ```
 
-> `mihomo` 通过 git submodule 引入 [YuKongA/mihomo](https://github.com/YuKongA/mihomo) 的 `Mishka` 分支（含 5 个针对 Android fd/TUN 的 patch）。Gradle 会自动驱动 Go 交叉编译，产物位于 `app/src/main/jniLibs/<ABI>/`
+> 初始化子模块需要 [RecRivenVI/mihomo](https://github.com/RecRivenVI/mihomo) 的读取权限。内核版本由当前提交的子模块引用固定。Gradle 会自动驱动 Go 交叉编译，产物位于 `app/src/main/jniLibs/<ABI>/`
 
 ## 致谢
 

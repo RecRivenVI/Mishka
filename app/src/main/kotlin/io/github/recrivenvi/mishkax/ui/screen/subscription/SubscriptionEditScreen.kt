@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -98,6 +99,7 @@ fun SubscriptionEditScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -109,6 +111,7 @@ fun SubscriptionEditScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -124,6 +127,7 @@ fun SubscriptionEditScreen(
                     SmallTitle(text = stringResource(R.string.subscription_config_name))
                     TextField(
                         state = nameState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
@@ -133,6 +137,7 @@ fun SubscriptionEditScreen(
                         SmallTitle(text = stringResource(R.string.subscription_sub_url))
                         TextField(
                             state = urlState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp)
@@ -141,6 +146,7 @@ fun SubscriptionEditScreen(
                         SmallTitle(text = stringResource(R.string.subscription_user_agent))
                         TextField(
                             state = userAgentState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             label = stringResource(R.string.subscription_user_agent_placeholder),
                             useLabelAsPlaceholder = true,
                             modifier = Modifier
@@ -161,6 +167,7 @@ fun SubscriptionEditScreen(
                         SmallTitle(text = stringResource(R.string.subscription_auto_update))
                         TextField(
                             state = intervalState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             label = stringResource(R.string.subscription_auto_update_placeholder),

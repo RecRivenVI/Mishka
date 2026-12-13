@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.domain.model.ConnectionInfo
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.GlassDialogTextButton
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
@@ -78,14 +79,10 @@ import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.icon.glass.Delete as GlassDelete
-import top.yukonga.miuix.kmp.icon.glass.Search as GlassSearch
 
 @Composable
 fun ConnectionScreen(
@@ -112,6 +109,7 @@ fun ConnectionScreen(
 
     PageBackdropBox(modifier = Modifier.background(MiuixTheme.colorScheme.surface)) {
         Scaffold(
+            popupHost = {},
             modifier = Modifier
                 .graphicsLayer { alpha = barAlpha.value }
                 .then(if (searchExpanded) Modifier.clearAndSetSemantics { } else Modifier),
@@ -128,12 +126,12 @@ fun ConnectionScreen(
                         actions = {
                             TopBarIconButton(
                                 onClick = { searchExpanded = true },
-                                glassIcon = MiuixIcons.Glass.GlassSearch,
+                                glassIcon = AppIcons.Search,
                                 contentDescription = stringResource(R.string.connection_search),
                             )
                             TopBarIconButton(
                                 onClick = { showCloseAllDialog = true },
-                                glassIcon = MiuixIcons.Glass.GlassDelete,
+                                glassIcon = AppIcons.Delete,
                                 contentDescription = stringResource(R.string.connection_close_all),
                             )
                         },
@@ -227,8 +225,8 @@ fun ConnectionScreen(
             searchTopPadding = searchTopPadding,
             blurEnabled = blurEnabled,
             horizontalInsetsModifier = Modifier.horizontalCutoutPadding(),
-            searchIcon = MiuixIcons.Glass.GlassSearch,
-            closeIcon = MiuixIcons.Glass.Close,
+            searchIcon = AppIcons.Search,
+            closeIcon = AppIcons.Close,
         ) { query ->
             val filteredConnections = remember(query, uiState.connections) {
                 viewModel.filteredConnections(query)
@@ -418,7 +416,7 @@ private fun ConnectionItem(
                         role = Role.Button,
                         onClick = onClose,
                     ),
-                imageVector = MiuixIcons.Glass.Close,
+                imageVector = AppIcons.Close,
                 contentDescription = stringResource(R.string.common_close),
                 colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurfaceVariantSummary),
             )

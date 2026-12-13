@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.domain.model.DnsAnswer
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.BackNavigationIcon
 import io.github.recrivenvi.mishkax.ui.component.CardItem
 import io.github.recrivenvi.mishkax.ui.component.GlassDialogTextButton
@@ -56,11 +58,9 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
-import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.icon.glass.Delete as GlassDelete
 
 @Composable
 fun DnsQueryScreen(
@@ -77,6 +77,7 @@ fun DnsQueryScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -86,7 +87,7 @@ fun DnsQueryScreen(
                         actions = {
                             TopBarIconButton(
                                 onClick = { showCacheDialog = true },
-                                glassIcon = MiuixIcons.Glass.GlassDelete,
+                                glassIcon = AppIcons.Delete,
                                 contentDescription = stringResource(R.string.dns_clear_cache),
                             )
                         },
@@ -95,6 +96,7 @@ fun DnsQueryScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -113,6 +115,7 @@ fun DnsQueryScreen(
                     ) {
                         TextField(
                             state = textFieldState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             modifier = Modifier.fillMaxWidth(),
                             label = stringResource(R.string.dns_domain),
                             useLabelAsPlaceholder = true,

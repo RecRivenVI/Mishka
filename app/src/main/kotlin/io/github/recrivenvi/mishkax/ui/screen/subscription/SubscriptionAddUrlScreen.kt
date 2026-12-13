@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,6 +74,7 @@ fun SubscriptionAddUrlScreen(
 
     PageBackdropBox {
         Scaffold(
+            popupHost = {},
             topBar = {
                 BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                     AdaptiveTopAppBar(
@@ -84,6 +86,7 @@ fun SubscriptionAddUrlScreen(
             },
         ) { innerPadding ->
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -107,6 +110,7 @@ fun SubscriptionAddUrlScreen(
                 item(key = "name_field") {
                     TextField(
                         state = nameState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
@@ -121,6 +125,7 @@ fun SubscriptionAddUrlScreen(
                 item(key = "url_field") {
                     TextField(
                         state = urlState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
@@ -135,6 +140,7 @@ fun SubscriptionAddUrlScreen(
                 item(key = "user_agent_field") {
                     TextField(
                         state = userAgentState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
@@ -161,6 +167,7 @@ fun SubscriptionAddUrlScreen(
                     SmallTitle(text = stringResource(R.string.subscription_auto_update))
                     TextField(
                         state = intervalState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         inputTransformation = DigitsOnlyTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         label = stringResource(R.string.subscription_auto_update_placeholder),

@@ -29,6 +29,7 @@ import io.github.recrivenvi.mishkax.R
 import io.github.recrivenvi.mishkax.domain.model.OverrideProfile
 import io.github.recrivenvi.mishkax.domain.model.orderedOverrideIds
 import io.github.recrivenvi.mishkax.ui.component.AdaptiveTopAppBar
+import io.github.recrivenvi.mishkax.ui.component.AppIcons
 import io.github.recrivenvi.mishkax.ui.component.HintCard
 import io.github.recrivenvi.mishkax.ui.component.TopBarIconButton
 import io.github.recrivenvi.mishkax.ui.component.blur.BlurredBar
@@ -47,12 +48,8 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.CollapseList
-import top.yukonga.miuix.kmp.icon.glass.ExpandList
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.icon.glass.Ok as GlassOk
 
 @Composable
 fun SubscriptionOverridesScreen(
@@ -92,6 +89,7 @@ fun SubscriptionOverridesScreen(
     val blurActive = backdrop != null
 
     Scaffold(
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -103,7 +101,7 @@ fun SubscriptionOverridesScreen(
                         TopBarIconButton(
                             enabled = canSave,
                             isLoading = overrideState.isLoading,
-                            glassIcon = MiuixIcons.Glass.GlassOk,
+                            glassIcon = AppIcons.Ok,
                             contentDescription = stringResource(R.string.common_save),
                             onClick = {
                                 overrideViewModel.setSelection(subscriptionId, selectedIds, displayed, onBack)
@@ -115,6 +113,7 @@ fun SubscriptionOverridesScreen(
         },
     ) { innerPadding ->
         LazyColumn(
+            overscrollEffect = null,
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
@@ -205,14 +204,14 @@ private fun OverrideSelectionItem(
             },
             endActions = {
                 MoveButton(
-                    icon = MiuixIcons.Glass.CollapseList,
+                    icon = AppIcons.CollapseList,
                     contentDescription = stringResource(R.string.override_move_up),
                     enabled = canMoveUp,
                     onClick = onMoveUp,
                 )
                 Spacer(Modifier.width(8.dp))
                 MoveButton(
-                    icon = MiuixIcons.Glass.ExpandList,
+                    icon = AppIcons.ExpandList,
                     contentDescription = stringResource(R.string.override_move_down),
                     enabled = canMoveDown,
                     onClick = onMoveDown,

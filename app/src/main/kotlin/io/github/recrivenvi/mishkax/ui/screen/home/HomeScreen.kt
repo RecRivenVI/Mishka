@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -152,6 +153,7 @@ private fun HomeScreenContent(
 
     Scaffold(
         modifier = modifier,
+        popupHost = {},
         topBar = {
             BlurredBar(backdrop = backdrop, blurActive = blurActive) {
                 AdaptiveTopAppBar(
@@ -162,8 +164,13 @@ private fun HomeScreenContent(
         },
     ) { innerPadding ->
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isTablet = (maxWidth - LocalTopBarStartInset.current()) >= 960.dp
+            val startInset = LocalTopBarStartInset.current
+            val width = maxWidth
+            val isTablet by remember(width, startInset) {
+                computedStateOf { width - startInset() >= 960.dp }
+            }
             LazyColumn(
+                overscrollEffect = null,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
